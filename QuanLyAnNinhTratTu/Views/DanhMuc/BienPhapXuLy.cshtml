@@ -1,0 +1,94 @@
+@model List<QuanLyAnNinhTratTu.Models.DmBienPhapXuLy>
+@{ ViewData["Title"] = "Danh mục Biện pháp xử lý"; }
+
+<div class="page-title">Danh mục Biện pháp xử lý - Thêm mới</div>
+<div class="split-view">
+    <div class="split-form-panel">
+        <form asp-action="BienPhapXuLyCreate" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3"><label class="form-label required">Tên biện pháp xử lý</label><input name="TenBienPhap" class="form-control" required /></div>
+            <button type="submit" class="btn-add"><i class="fas fa-plus me-1"></i> Thêm dữ liệu</button>
+        </form>
+    </div>
+    <div class="split-table-panel">
+        <div class="table-toolbar">
+            <form method="get" style="display:flex;gap:8px;align-items:center;width:100%;">
+                <select class="action-select" onchange="handleBulkAction(this, '@Url.Action("BienPhapXuLyDeleteBulk")')" disabled>
+                    <option value="">Chọn hành động</option>
+                    <option value="delete">Xóa các mục đã chọn</option>
+                </select>
+                <select name="trangThai" class="status-select" onchange="this.form.submit()">
+                    <option value="">Tất cả</option>
+                    <option value="active" selected="@(ViewBag.TrangThai == "active")">Đang hoạt động</option>
+                </select>
+                <div class="search-box" style="flex:1">
+                    <input name="search" value="@ViewBag.Search" placeholder="Tìm kiếm..." />
+                    <button type="submit" class="btn-go"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+        </div>
+        <table class="dm-table">
+            <thead>
+                <tr>
+                    <th class="bulk-select-col"><input type="checkbox" id="selectAll" /></th>
+                    <th>Tên biện pháp <span class="sort-icon">⇅</span></th>
+                    <th style="width:120px">Trạng thái <span class="sort-icon">⇅</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any()) { 
+                    <tr><td colspan="3"><div class="no-data"><i class="fas fa-inbox"></i>Không có dữ liệu</div></td></tr> 
+                }
+                @foreach (var item in Model) {
+                    <tr>
+                        <td class="bulk-select-col"><input type="checkbox" class="row-checkbox" value="@item.BienPhapXuLyId" /></td>
+                        <td class="name-cell">
+                            <span class="name-content">@item.TenBienPhap</span>
+                            <div class="row-actions">
+                                <a href="#" class="action-link" onclick="editItem(@item.BienPhapXuLyId, '@Html.Raw(item.TenBienPhap)')">Sửa</a>
+                                <form asp-action="BienPhapXuLyToggle" method="post" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.BienPhapXuLyId" />
+                                    <button type="submit" class="action-link danger">@(item.trang_thai == "active" ? "Khóa" : "Mở")</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="@(item.trang_thai == "active" ? "badge-active" : "badge-inactive")">
+                                @(item.trang_thai == "active" ? "Đang hoạt động" : "Ngừng HĐ")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="dm-pagination">
+            <span>Tất cả: @Model.Count()</span>
+            <button class="page-btn active">1</button>
+            <select class="status-select"><option>100 / page ∨</option></select>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Sửa Biện pháp xử lý</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form asp-action="BienPhapXuLyEdit" method="post">@Html.AntiForgeryToken()<input type="hidden" name="BienPhapXuLyId" id="editId" />
+        <div class="modal-body"><div class="mb-3"><label class="form-label">Tên biện pháp</label><input name="TenBienPhap" id="editTen" class="form-control" /></div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary btn-sm">Cập nhật</button></div>
+    </form>
+</div></div></div>
+@section Scripts { 
+    <script>
+        function editItem(id, ten) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editTen').value = ten;
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
+
+        document.getElementById('selectAll').addEventListener('change', function() {
+            var checkboxes = document.querySelectorAll('.row-checkbox');
+            for (var checkbox of checkboxes) {
+                checkbox.checked = this.checked;
+            }
+        });
+    </script> 
+}

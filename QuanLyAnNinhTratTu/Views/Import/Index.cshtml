@@ -1,0 +1,155 @@
+@{
+    ViewData["Title"] = "Nhập liệu hệ thống";
+}
+
+<div class="page-title">Nhập liệu hệ thống - Import dữ liệu danh mục</div>
+
+<!-- SEED 34 TỈNH -->
+<div style="background:white;border-radius:4px;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,0.1);margin-bottom:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div style="flex:1;min-width:260px">
+        <div style="font-weight:600;font-size:14px;color:#1a3a6b"><i class="fas fa-map-marker-alt me-1"></i>Seed 34 Tỉnh/Thành phố (NQ QH 12/6/2025)</div>
+        <div style="font-size:12px;color:#666;margin-top:4px">Tự động thêm các tỉnh/thành còn thiếu theo danh sách mới nhất sau sắp xếp đơn vị hành chính. Hiện có: <strong>@ViewBag.SoTinh tỉnh</strong></div>
+    </div>
+    <form asp-action="SeedTinh" method="post" style="margin:0">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-primary btn-sm px-4"
+                onclick="this.disabled=true;this.innerHTML='<i class=\'fas fa-spinner fa-spin me-1\'></i>Đang seed...'">
+            <i class="fas fa-database me-1"></i> Seed 34 Tỉnh ngay
+        </button>
+    </form>
+</div>
+
+
+<div class="stat-grid" style="grid-template-columns: repeat(4,1fr); margin-bottom:20px">
+    <div class="stat-card sc-ttxh">
+        <div class="stat-label">Số tỉnh/thành</div>
+        <div class="stat-value">@ViewBag.SoTinh</div>
+        <i class="fas fa-map-marker-alt stat-icon-bg"></i>
+    </div>
+    <div class="stat-card sc-atgt">
+        <div class="stat-label">Số xã/phường/TT</div>
+        <div class="stat-value">@ViewBag.SoXa</div>
+        <i class="fas fa-building stat-icon-bg"></i>
+    </div>
+    <div class="stat-card sc-anqg">
+        <div class="stat-label">Nhóm vụ việc</div>
+        <div class="stat-value">@ViewBag.SoNhomVV</div>
+        <i class="fas fa-folder stat-icon-bg"></i>
+    </div>
+    <div class="stat-card sc-chayno">
+        <div class="stat-label">Tội danh</div>
+        <div class="stat-value">@ViewBag.SoToiDanh</div>
+        <i class="fas fa-gavel stat-icon-bg"></i>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        @if (TempData["ImportErrors"] != null)
+        {
+            <hr />
+            <small><strong>Chi tiết lỗi:</strong><br />@Html.Raw(TempData["ImportErrors"])</small>
+        }
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger"><i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]</div>
+}
+
+<div class="row g-4">
+    <!-- ====== IMPORT XÃ/PHƯỜNG ====== -->
+    <div class="col-md-6">
+        <div style="background:white;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.1);overflow:hidden">
+            <div style="background:#1e73be;color:white;padding:12px 16px;font-weight:600;font-size:14px">
+                <i class="fas fa-map-marker-alt me-2"></i>Import Xã / Phường / Thị trấn
+            </div>
+            <div style="padding:20px">
+                <div class="hint-box">
+                    <i class="fas fa-info-circle me-1"></i>
+                    <strong>Định dạng file Excel cần có 2 cột:</strong><br />
+                    <code>Cột A</code> = Tên Tỉnh/Thành phố (phải khớp với danh mục đã có)<br />
+                    <code>Cột B</code> = Tên Xã / Phường / Thị trấn<br />
+                    Hàng 1 là tiêu đề, dữ liệu từ hàng 2.
+                </div>
+
+                <a asp-action="DownloadMauXa" class="btn btn-outline-success btn-sm mb-3">
+                    <i class="fas fa-download me-1"></i> Tải file mẫu (.xlsx)
+                </a>
+
+                <form asp-action="ImportXa" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Chọn file Excel</label>
+                        <input type="file" name="file" class="form-control" accept=".xlsx,.xls" required />
+                    </div>
+                    <button type="submit" class="btn-search" onclick="this.disabled=true;this.innerHTML='<i class=\'fas fa-spinner fa-spin me-1\'></i>Đang import...';this.form.submit()">
+                        <i class="fas fa-upload me-1"></i> Import Xã/Phường
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== IMPORT TỘI DANH ====== -->
+    <div class="col-md-6">
+        <div style="background:white;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,0.1);overflow:hidden">
+            <div style="background:#20b2aa;color:white;padding:12px 16px;font-weight:600;font-size:14px">
+                <i class="fas fa-gavel me-2"></i>Import Nhóm vụ việc / Tội danh
+            </div>
+            <div style="padding:20px">
+                <div class="hint-box">
+                    <i class="fas fa-info-circle me-1"></i>
+                    <strong>Định dạng file Excel cần có 3 cột:</strong><br />
+                    <code>Cột A</code> = Nhóm vụ việc (tự tạo nếu chưa có)<br />
+                    <code>Cột B</code> = Tên tội danh / tên vụ việc<br />
+                    <code>Cột C</code> = Điều luật (có thể để trống)
+                </div>
+
+                <a asp-action="DownloadMauToiDanh" class="btn btn-outline-success btn-sm mb-3">
+                    <i class="fas fa-download me-1"></i> Tải file mẫu (.xlsx)
+                </a>
+
+                <form asp-action="ImportToiDanh" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Chọn file Excel</label>
+                        <input type="file" name="file" class="form-control" accept=".xlsx,.xls" required />
+                    </div>
+                    <button type="submit" class="btn-search" style="background:#20b2aa" onclick="this.disabled=true;this.innerHTML='<i class=\'fas fa-spinner fa-spin me-1\'></i>Đang import...';this.form.submit()">
+                        <i class="fas fa-upload me-1"></i> Import Tội danh
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== HƯỚNG DẪN ====== -->
+    <div class="col-12">
+        <div style="background:white;border-radius:4px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.1)">
+            <h6 class="text-primary"><i class="fas fa-question-circle me-1"></i>Hướng dẫn lấy dữ liệu xã/phường</h6>
+            <div class="row g-3 mt-1">
+                <div class="col-md-4">
+                    <div class="hint-box">
+                        <strong>📊 Dữ liệu 34 tỉnh</strong><br />
+                        Đã được seed tự động khi khởi động hệ thống (theo NQ QH 12/6/2025, hiệu lực 1/7/2025)
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="hint-box">
+                        <strong>🏙️ Dữ liệu xã/phường</strong><br />
+                        Tải file CSV từ <strong>data.gov.vn</strong> hoặc <strong>thuvienphapluat.vn</strong> → chuyển sang Excel → import tại đây
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="hint-box">
+                        <strong>📋 Mẹo: Nhóm vụ việc</strong><br />
+                        Lấy danh sách từ Thông tư 14/TT-BCA hoặc file Excel nội bộ → import 1 lần, dùng mãi
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

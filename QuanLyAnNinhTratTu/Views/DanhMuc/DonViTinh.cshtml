@@ -1,0 +1,102 @@
+@model List<QuanLyAnNinhTratTu.Models.DmDonViTinh>
+@{ ViewData["Title"] = "Danh mục Đơn vị tính"; }
+
+<div class="page-title">Danh mục đơn vị tính - Thêm mới</div>
+<div class="split-view">
+    <div class="split-form-panel">
+        <form asp-action="DonViTinhCreate" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3"><label class="form-label required">Tên đơn vị tính</label><input name="TenDonViTinh" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Ghi chú</label><input name="GhiChu" class="form-control" /></div>
+            <button type="submit" class="btn-add"><i class="fas fa-plus me-1"></i> Thêm dữ liệu</button>
+        </form>
+    </div>
+    <div class="split-table-panel">
+        <div class="table-toolbar">
+            <form method="get" style="display:flex;gap:8px;align-items:center;width:100%;">
+                <select class="action-select" onchange="handleBulkAction(this, '@Url.Action("DonViTinhDeleteBulk")')" disabled>
+                    <option value="">Chọn hành động</option>
+                    <option value="delete">Xóa các mục đã chọn</option>
+                </select>
+                <select name="trangThai" class="status-select" onchange="this.form.submit()">
+                    <option value="">Tất cả</option>
+                    <option value="active" selected="@(ViewBag.TrangThai == "active")">Đang hoạt động</option>
+                    <option value="inactive" selected="@(ViewBag.TrangThai == "inactive")">Ngừng hoạt động</option>
+                </select>
+                <div class="search-box" style="flex:1">
+                    <input name="search" value="@ViewBag.Search" placeholder="Tìm kiếm..." />
+                    <button type="submit" class="btn-go"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+        </div>
+        <table class="dm-table">
+            <thead>
+                <tr>
+                    <th class="bulk-select-col"><input type="checkbox" id="selectAll" /></th>
+                    <th>Tên đơn vị tính <span class="sort-icon">⇅</span></th>
+                    <th>Ghi chú</th>
+                    <th style="width:120px">Trạng thái <span class="sort-icon">⇅</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any()) { 
+                    <tr><td colspan="4"><div class="no-data"><i class="fas fa-inbox"></i>Không có dữ liệu</div></td></tr> 
+                }
+                @foreach (var item in Model) {
+                    <tr>
+                        <td class="bulk-select-col"><input type="checkbox" class="row-checkbox" value="@item.DonViTinhId" /></td>
+                        <td class="name-cell">
+                            <span class="name-content">@item.TenDonViTinh</span>
+                            <div class="row-actions">
+                                <a href="#" class="action-link" onclick="editItem(@item.DonViTinhId, '@Html.Raw(item.TenDonViTinh)', '@Html.Raw(item.GhiChu ?? "")')">Sửa</a>
+                                <form asp-action="DonViTinhToggle" method="post" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.DonViTinhId" />
+                                    <button type="submit" class="action-link danger">@(item.trang_thai == "active" ? "Khóa" : "Mở")</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>@(string.IsNullOrEmpty(item.GhiChu) ? "---" : item.GhiChu)</td>
+                        <td>
+                            <span class="@(item.trang_thai == "active" ? "badge-active" : "badge-inactive")">
+                                @(item.trang_thai == "active" ? "Đang hoạt động" : "Ngừng HĐ")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="dm-pagination">
+            <span>Tất cả: @Model.Count()</span>
+            <button class="page-btn active">1</button>
+            <select class="status-select"><option>100 / page</option></select>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Sửa Đơn vị tính</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form asp-action="DonViTinhEdit" method="post">@Html.AntiForgeryToken()<input type="hidden" name="DonViTinhId" id="editId" />
+        <div class="modal-body">
+            <div class="mb-3"><label class="form-label">Tên đơn vị tính</label><input name="TenDonViTinh" id="editTen" class="form-control" /></div>
+            <div class="mb-3"><label class="form-label">Ghi chú</label><input name="GhiChu" id="editGhiChu" class="form-control" /></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary btn-sm">Cập nhật</button></div>
+    </form>
+</div></div></div>
+@section Scripts { 
+    <script>
+        function editItem(id, ten, ghichu) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editTen').value = ten;
+            document.getElementById('editGhiChu').value = ghichu;
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
+
+        document.getElementById('selectAll').addEventListener('change', function() {
+            var checkboxes = document.querySelectorAll('.row-checkbox');
+            for (var checkbox of checkboxes) {
+                checkbox.checked = this.checked;
+            }
+        });
+    </script> 
+}

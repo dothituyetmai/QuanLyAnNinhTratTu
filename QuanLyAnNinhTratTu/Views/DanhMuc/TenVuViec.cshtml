@@ -1,0 +1,261 @@
+@model List<QuanLyAnNinhTratTu.Models.DmTenVuViec>
+@{
+    ViewData["Title"] = "Danh mục Tên vụ việc / Tội danh / Hành vi VP";
+    var dsNhom = ViewBag.DsNhom as List<QuanLyAnNinhTratTu.Models.DmNhomVuViec>;
+}
+
+<div class="page-title">DANH MỤC TÊN VỤ VIỆC / TỘI DANH / HÀNH VI VP - THÊM MỚI</div>
+
+<div class="split-view">
+    <div class="split-form-panel">
+        <form asp-action="TenVuViecCreate" method="post" id="frmCreate">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label required">Loại vụ việc</label>
+                <select id="ddlPhanLoai" class="form-select" required onchange="loadNhomVuViec(this.value)">
+                    <option value="">-- Chọn loại vụ việc --</option>
+                    <option value="PhamPhapHinhSu">Phạm pháp hình sự</option>
+                    <option value="ViPhamHanhChinh">Vi phạm hành chính</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label required">Nhóm vụ việc</label>
+                <select name="NhomVuViecId" id="ddlNhomVuViec" class="form-select" required>
+                    <option value="">-- Chọn loại vụ việc trước --</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label required">Tên vụ việc</label>
+                <input name="TenVuViec" class="form-control" placeholder="Nhập tên vụ việc..." required />
+            </div>
+            <div id="divToiDanh" class="mb-3" style="display:none">
+                <label class="form-label" id="lblToiDanh">Tên tội danh (đầy đủ)</label>
+                <textarea name="TenToiDanh" class="form-control" rows="2" placeholder="Nhập nội dung..."></textarea>
+            </div>
+            <div id="divDieuLuat" class="mb-3" style="display:none">
+                <label class="form-label" id="lblDieuLuat">Điều luật</label>
+                <input name="Dieu" class="form-control" placeholder="VD: Điều 123" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Thứ tự hiển thị</label>
+                <input name="ThuTuHienThi" type="number" class="form-control" value="0" />
+            </div>
+            <button type="submit" class="btn-add"><i class="fas fa-plus me-1"></i> Thêm dữ liệu</button>
+        </form>
+    </div>
+
+    <div class="split-table-panel">
+        <div class="table-toolbar">
+            <form method="get" style="display:flex;gap:8px;align-items:center;width:100%;flex-wrap:wrap;">
+                <select class="action-select" onchange="handleBulkAction(this, '@Url.Action("TenVuViecDeleteBulk")')" disabled>
+                    <option value="">Chọn hành động</option>
+                    <option value="delete">Xóa các mục đã chọn</option>
+                </select>
+                <select name="nhomId" class="status-select" onchange="this.form.submit()">
+                    <option value="">Tất cả nhóm</option>
+                    @foreach (var nhom in dsNhom ?? new())
+                    {
+                        <option value="@nhom.NhomVuViecId" selected="@(ViewBag.SelectedNhomId?.ToString() == nhom.NhomVuViecId.ToString())">@nhom.TenNhom</option>
+                    }
+                </select>
+                <select name="trangThai" class="status-select" onchange="this.form.submit()">
+                    <option value="">Tất cả</option>
+                    <option value="active" selected="@(ViewBag.TrangThai == "active")"> Đang HĐ</option>
+                </select>
+                <div class="search-box" style="flex:1;min-width:150px">
+                    <input name="search" value="@ViewBag.Search" placeholder="Tìm kiếm..." />
+                    <button type="submit" class="btn-go"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+        </div>
+        <table class="dm-table">
+            <thead>
+                <tr>
+                    <th class="bulk-select-col"><input type="checkbox" id="selectAll" /></th>
+                    <th>Nhóm VV</th>
+                    <th>Tên vụ việc / Tội danh <span class="sort-icon">⇅</span></th>
+                    <th style="width:80px">Ghi chú</th>
+                    <th style="width:60px">Thứ tự</th>
+                    <th style="width:120px">Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any()) { <tr><td colspan="6"><div class="no-data"><i class="fas fa-inbox"></i>Không có dữ liệu</div></td></tr> }
+                @foreach (var item in Model)
+                {
+                    var nhom = dsNhom?.FirstOrDefault(n => n.NhomVuViecId == item.NhomVuViecId);
+                    var nhomName = nhom?.TenNhom ?? "-";
+                    var nhomPhanLoai = nhom?.PhanLoai ?? "";
+                    <tr>
+                        <td class="bulk-select-col"><input type="checkbox" class="row-checkbox" value="@item.TenVuViecId" /></td>
+                        <td>@nhomName</td>
+                        <td class="name-cell">
+                            <span class="name-content">
+                                <a href="#" class="action-link">
+                                    <strong style="color:#0a3b88">@item.TenVuViec</strong>
+                                    @if (!string.IsNullOrEmpty(item.TenToiDanh) && item.TenToiDanh != item.TenVuViec) { <text><br /><i>@item.TenToiDanh</i></text> }
+                                    @if (!string.IsNullOrEmpty(item.Dieu)) { <text><br /><small class="text-muted">@item.Dieu</small></text> }
+                                </a>
+                            </span>
+                            <div class="row-actions">
+                                <a href="#" class="action-link" 
+                                   data-id="@item.TenVuViecId" 
+                                   data-ten="@item.TenVuViec" 
+                                   data-toidanh="@item.TenToiDanh" 
+                                   data-dieu="@item.Dieu" 
+                                   data-nhomid="@item.NhomVuViecId" 
+                                   data-phanloai="@nhomPhanLoai" 
+                                   data-thutu="@(item.ThuTuHienThi ?? 0)"
+                                   onclick="editItem(this.dataset.id, this.dataset.ten, this.dataset.toidanh, this.dataset.dieu, this.dataset.nhomid, this.dataset.phanloai, this.dataset.thutu)">Sửa</a>
+                                <form asp-action="TenVuViecToggle" method="post" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.TenVuViecId" />
+                                    <button type="submit" class="action-link danger">@(item.trang_thai == "active" ? "Khóa" : "Mở")</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>---</td>
+                        <td>@item.ThuTuHienThi</td>
+                        <td><span class="@(item.trang_thai == "active" ? "badge-active" : "badge-inactive")">@(item.trang_thai == "active" ? "Đang hoạt động" : "Ngừng HĐ")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="dm-pagination">
+            <span>Tất cả: @Model.Count()</span>
+            <button class="page-btn active">1</button>
+            <select class="status-select"><option>100 / page ∨</option></select>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Sửa Tên vụ việc / Tội danh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="TenVuViecEdit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="TenVuViecId" id="editId" />
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label required">Loại vụ việc</label>
+                        <select id="editDdlPhanLoai" class="form-select" required onchange="loadNhomVuViec(this.value, null, true)">
+                            <option value="">-- Chọn loại vụ việc --</option>
+                            <option value="PhamPhapHinhSu">Phạm pháp hình sự</option>
+                            <option value="ViPhamHanhChinh">Vi phạm hành chính</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Nhóm vụ việc</label>
+                        <select name="NhomVuViecId" id="editDdlNhomVuViec" class="form-select" required>
+                            <option value="">-- Chọn loại vụ việc trước --</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Tên vụ việc</label>
+                        <input name="TenVuViec" id="editTenVuViec" class="form-control" required />
+                    </div>
+                    <div id="editDivToiDanh" class="mb-3" style="display:none">
+                        <label class="form-label" id="editLblToiDanh">Tên tội danh (đầy đủ)</label>
+                        <textarea name="TenToiDanh" id="editTenToiDanh" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div id="editDivDieuLuat" class="mb-3" style="display:none">
+                        <label class="form-label" id="editLblDieuLuat">Điều luật</label>
+                        <input name="Dieu" id="editDieu" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thứ tự hiển thị</label>
+                        <input name="ThuTuHienThi" id="editThuTu" type="number" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('selectAll')?.addEventListener('change', function() {
+            var checkboxes = document.querySelectorAll('.row-checkbox');
+            for (var checkbox of checkboxes) {
+                checkbox.checked = this.checked;
+            }
+        });
+
+        function updateFormUI(phanLoai, isEdit = false) {
+            const divToiDanh = document.getElementById(isEdit ? 'editDivToiDanh' : 'divToiDanh');
+            const divDieuLuat = document.getElementById(isEdit ? 'editDivDieuLuat' : 'divDieuLuat');
+            const lblToiDanh = document.getElementById(isEdit ? 'editLblToiDanh' : 'lblToiDanh');
+            const lblDieuLuat = document.getElementById(isEdit ? 'editLblDieuLuat' : 'lblDieuLuat');
+            
+            if (!phanLoai) {
+                divToiDanh.style.display = 'none';
+                divDieuLuat.style.display = 'none';
+                return;
+            }
+
+            if (phanLoai === 'PhamPhapHinhSu') {
+                divToiDanh.style.display = 'block';
+                divDieuLuat.style.display = 'block';
+                lblToiDanh.innerText = 'Tên tội danh (đầy đủ)';
+                lblDieuLuat.innerText = 'Điều luật';
+            } else if (phanLoai === 'ViPhamHanhChinh') {
+                divToiDanh.style.display = 'block';
+                divDieuLuat.style.display = 'block';
+                lblToiDanh.innerText = 'Hành vi vi phạm';
+                lblDieuLuat.innerText = 'Điểm/Khoản/Điều';
+            }
+        }
+
+        function loadNhomVuViec(phanLoai, selectedNhomId = null, isEdit = false) {
+            updateFormUI(phanLoai, isEdit);
+
+            const ddlNhom = document.getElementById(isEdit ? 'editDdlNhomVuViec' : 'ddlNhomVuViec');
+            ddlNhom.innerHTML = '<option value="">-- Đang tải... --</option>';
+
+            if (!phanLoai) {
+                ddlNhom.innerHTML = '<option value="">-- Chọn loại vụ việc trước --</option>';
+                return;
+            }
+
+            fetch('/api/danhmuc/nhomvuviec-by-phanloai/' + phanLoai)
+                .then(r => r.json())
+                .then(data => {
+                    ddlNhom.innerHTML = '<option value="">-- Chọn nhóm --</option>';
+                    data.forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.value;
+                        opt.text = item.text;
+                        if(selectedNhomId && item.value == selectedNhomId) opt.selected = true;
+                        ddlNhom.appendChild(opt);
+                    });
+                })
+                .catch(() => {
+                    ddlNhom.innerHTML = '<option value="">Không có dữ liệu</option>';
+                });
+        }
+
+        function editItem(id, tenVuViec, tenToiDanh, dieu, nhomId, phanLoai, thuTu) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editTenVuViec').value = tenVuViec || '';
+            document.getElementById('editTenToiDanh').value = tenToiDanh || '';
+            document.getElementById('editDieu').value = dieu || '';
+            document.getElementById('editThuTu').value = thuTu || 0;
+            
+            const phanLoaiSelect = document.getElementById('editDdlPhanLoai');
+            phanLoaiSelect.value = phanLoai;
+            
+            // Load nhóm và chọn nhóm
+            loadNhomVuViec(phanLoai, nhomId, true);
+            
+            new bootstrap.Modal(document.getElementById('editModal')).show();
+        }
+    </script>
+}

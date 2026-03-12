@@ -1,0 +1,150 @@
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var userRoles = ViewBag.UserRoles as Dictionary<string, IList<string>> ?? new Dictionary<string, IList<string>>();
+}
+
+@if (TempData["Success"] != null)
+{ <div class="alert alert-success alert-dismissible fade show"><i class="fas fa-check-circle me-2"></i>@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+@if (TempData["Error"] != null)
+{ <div class="alert alert-danger alert-dismissible fade show"><i class="fas fa-times-circle me-2"></i>@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+
+<div class="row g-4">
+    <!-- Danh sách người dùng -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header" style="background:#1a3a5c; color:white">
+                <i class="fas fa-users me-2"></i>Danh sách tài khoản (@Model.Count() người)
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover table-bordered mb-0" style="font-size:13px">
+                    <thead><tr><th>STT</th><th>Tên đăng nhập</th><th>Họ tên</th><th>Đơn vị</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                        @{ int stt = 1; }
+                        @foreach (var u in Model)
+                        {
+                            var roles = userRoles.ContainsKey(u.Id) ? userRoles[u.Id] : new List<string>();
+                            <tr class="@(!u.IsActive ? "table-secondary" : "")">
+                                <td class="text-center">@stt++</td>
+                                <td><strong>@u.UserName</strong></td>
+                                <td>@u.HoTen</td>
+                                <td><small>@u.DonVi (@u.Cap)</small></td>
+                                <td>
+                                    @foreach (var r in roles)
+                                    { <span class="badge bg-primary me-1">@r</span> }
+                                </td>
+                                <td>
+                                    @if (u.IsActive) { <span class="badge bg-success">Hoạt động</span> }
+                                    else { <span class="badge bg-secondary">Đã khóa</span> }
+                                </td>
+                                <td class="text-center">
+                                    <form asp-action="KhoaNguoiDung" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@u.Id" />
+                                        <button type="submit" class="btn btn-xs @(u.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                title="@(u.IsActive ? "Khóa tài khoản" : "Mở khóa")">
+                                            <i class="fas @(u.IsActive ? "fa-lock" : "fa-unlock")"></i>
+                                        </button>
+                                    </form>
+                                    <button class="btn btn-xs btn-outline-secondary" onclick="doiMK('@u.Id','@u.UserName')"
+                                            title="Đổi mật khẩu"><i class="fas fa-key"></i></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form tạo tài khoản mới -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="fas fa-user-plus me-2"></i>Tạo tài khoản mới
+            </div>
+            <div class="card-body">
+                <form asp-action="TaoNguoiDung" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Tên đăng nhập *</label>
+                        <input type="text" name="userName" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Email</label>
+                        <input type="email" name="email" class="form-control form-control-sm" placeholder="name@example.com" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Họ tên *</label>
+                        <input type="text" name="hoTen" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Đơn vị</label>
+                        <input type="text" name="donVi" class="form-control form-control-sm" placeholder="Tên đơn vị..." />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Cấp</label>
+                        <select name="cap" class="form-select form-select-sm">
+                            <option value="Tinh">Cấp tỉnh (CAT)</option>
+                            <option value="Xa">Cấp xã (CAX)</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Vai trò *</label>
+                        <select name="role" class="form-select form-select-sm" required>
+                            <option value="">-- Chọn vai trò --</option>
+                            <option value="TBCAT">Trực ban CAT</option>
+                            <option value="TBCAX">Trực ban CA Xã</option>
+                            <option value="CHTTCH">Chỉ huy TTCH</option>
+                            <option value="CHPTM">Chỉ huy phòng TM</option>
+                            <option value="LDCAT">Lãnh đạo CAT</option>
+                            <option value="TT">Thường trực</option>
+                            <option value="QuanTriVien">Quản trị viên</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Mật khẩu *</label>
+                        <input type="password" name="password" class="form-control form-control-sm" required placeholder="Tối thiểu 6 ký tự" />
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm w-100">
+                        <i class="fas fa-plus me-1"></i>Tạo tài khoản
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal đổi mật khẩu -->
+<div class="modal fade" id="mkModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header" style="background:#1a3a5c; color:white">
+            <h5 class="modal-title"><i class="fas fa-key me-2"></i>Đổi mật khẩu: <span id="tenND"></span></h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form asp-action="DoiMatKhau" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="userId" id="mkUserId" />
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Mật khẩu mới *</label>
+                    <input type="password" name="matKhauMoi" class="form-control" required placeholder="Tối thiểu 6 ký tự, có hoa, thường, số, ký tự đặc biệt" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary">Đổi mật khẩu</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+
+<style>.btn-xs { padding: 3px 7px; font-size: 11px; }</style>
+@section Scripts {
+<script>
+    function doiMK(id, ten) {
+        document.getElementById('mkUserId').value = id;
+        document.getElementById('tenND').textContent = ten;
+        new bootstrap.Modal(document.getElementById('mkModal')).show();
+    }
+</script>}

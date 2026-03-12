@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Phân tích dữ liệu chuyên đề";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <select id="selNam" class="form-select" onchange="loadData()">
+            @for (int y = DateTime.Now.Year; y >= DateTime.Now.Year - 4; y--)
+            { <option value="@y" selected="@(y == DateTime.Now.Year)">Năm @y</option> }
+        </select>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header" style="background:#1a3a5c; color:white">
+                <i class="fas fa-chart-bar me-2"></i>Vụ việc theo tháng
+            </div>
+            <div class="card-body"><canvas id="chartThang" height="100"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header" style="background:#1a3a5c; color:white">
+                <i class="fas fa-chart-pie me-2"></i>Cơ cấu vụ việc
+            </div>
+            <div class="card-body"><canvas id="chartCoC" height="200"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header" style="background:#1a3a5c; color:white">
+                <i class="fas fa-chart-line me-2"></i>Xu hướng theo quý
+            </div>
+            <div class="card-body"><canvas id="chartQuy" height="80"></canvas></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+let chartThang, chartCoC, chartQuy;
+
+async function loadData() {
+    const nam = document.getElementById('selNam').value;
+    const [ttxh, anct, tinBao] = await Promise.all([
+        fetch(`/PhanTich/GetChartData?nam=${nam}&loai=TTXH`).then(r => r.json()),
+        fetch(`/PhanTich/GetChartData?nam=${nam}&loai=ANCT`).then(r => r.json()),
+        fetch(`/PhanTich/GetChartData?nam=${nam}&loai=TinBao`).then(r => r.json())
+    ]);
+
+    const labels = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+
+    // Chart 1: Bar chart theo tháng
+    if (chartThang) chartThang.destroy();
+    chartThang = new Chart(document.getElementById('chartThang').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [
+                { label: 'TTXH', data: ttxh.data, backgroundColor: 'rgba(26,58,92,0.8)', borderRadius: 5 },
+                { label: 'ANCT', data: anct.data, backgroundColor: 'rgba(123,31,31,0.8)', borderRadius: 5 },
+                { label: 'Tin báo', data: tinBao.data, backgroundColor: 'rgba(26,92,58,0.8)', borderRadius: 5 }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    // Chart 2: Pie chart tỷ lệ
+    const totTTXH = ttxh.data.reduce((a, b) => a + b, 0);
+    const totANCT = anct.data.reduce((a, b) => a + b, 0);
+    const totTB = tinBao.data.reduce((a, b) => a + b, 0);
+    if (chartCoC) chartCoC.destroy();
+    chartCoC = new Chart(document.getElementById('chartCoC').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['TTXH', 'ANCT', 'Tin báo'],
+            datasets: [{ data: [totTTXH, totANCT, totTB],
+                backgroundColor: ['rgba(26,58,92,0.8)', 'rgba(123,31,31,0.8)', 'rgba(26,92,58,0.8)'],
+                borderWidth: 2 }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Chart 3: Line chart theo quý
+    const calcQuy = data => [
+        data.slice(0,3).reduce((a,b)=>a+b,0),
+        data.slice(3,6).reduce((a,b)=>a+b,0),
+        data.slice(6,9).reduce((a,b)=>a+b,0),
+        data.slice(9,12).reduce((a,b)=>a+b,0)
+    ];
+    if (chartQuy) chartQuy.destroy();
+    chartQuy = new Chart(document.getElementById('chartQuy').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: ['Quý I', 'Quý II', 'Quý III', 'Quý IV'],
+            datasets: [
+                { label: 'TTXH', data: calcQuy(ttxh.data), borderColor: '#1a3a5c', backgroundColor: 'rgba(26,58,92,0.1)', tension: 0.4, fill: true },
+                { label: 'ANCT', data: calcQuy(anct.data), borderColor: '#7b1f1f', backgroundColor: 'rgba(123,31,31,0.1)', tension: 0.4, fill: true },
+                { label: 'Tin báo', data: calcQuy(tinBao.data), borderColor: '#1a5c3a', backgroundColor: 'rgba(26,92,58,0.1)', tension: 0.4, fill: true }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+}
+
+loadData();
+</script>
+}

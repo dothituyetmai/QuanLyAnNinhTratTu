@@ -1,0 +1,131 @@
+@model List<QuanLyAnNinhTratTu.Models.AuditLog>
+@{
+    ViewData["Title"] = "Nhật ký hệ thống";
+}
+
+<div class="row mb-3">
+    <div class="col-12">
+        <h4 class="text-primary"><i class="fas fa-history me-2"></i>Nhật ký hệ thống</h4>
+        <p class="text-muted">Lưu vết thao tác của người dùng trên toàn hệ thống</p>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Từ ngày</label>
+                <input type="date" name="tuNgay" class="form-control" value="@ViewBag.TuNgay" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Đến ngày</label>
+                <input type="date" name="denNgay" class="form-control" value="@ViewBag.DenNgay" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Tài khoản</label>
+                <input type="text" name="userName" class="form-control" placeholder="Nhập tên đăng nhập..." value="@ViewBag.UserName" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Hành động</label>
+                <select name="hanhDong" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option value="DangNhap" selected="@(ViewBag.HanhDong == "DangNhap")">Đăng nhập</option>
+                    <option value="DangXuat" selected="@(ViewBag.HanhDong == "DangXuat")">Đăng xuất</option>
+                    <option value="Them" selected="@(ViewBag.HanhDong == "Them")">Thêm mới</option>
+                    <option value="Sua" selected="@(ViewBag.HanhDong == "Sua")">Sửa</option>
+                    <option value="Xoa" selected="@(ViewBag.HanhDong == "Xoa")">Xóa</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-2"></i>Tìm kiếm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-center" width="50">#</th>
+                        <th>Thời gian</th>
+                        <th>Tài khoản</th>
+                        <th>Hành động</th>
+                        <th>Chi tiết</th>
+                        <th>IP / Trình duyệt</th>
+                        <th class="text-center">Kết quả</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int stt = (ViewBag.TrangHienTai - 1) * 50 + 1;
+                        foreach (var log in Model)
+                        {
+                            <tr>
+                                <td class="text-center">@stt</td>
+                                <td>@log.ThoiGian.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                <td>
+                                    <strong>@log.UserName</strong>
+                                    @if (!string.IsNullOrEmpty(log.HoTen))
+                                    {
+                                        <div class="text-muted small">@log.HoTen</div>
+                                        <div class="text-muted small">@log.DonVi</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (log.HanhDong == "DangNhap") { <span class="badge bg-info text-dark">Đăng nhập</span> }
+                                    else if (log.HanhDong == "DangXuat") { <span class="badge bg-secondary">Đăng xuất</span> }
+                                    else { <span>@log.HanhDong</span> }
+                                </td>
+                                <td>
+                                    @log.ChiTiet
+                                    @if (!string.IsNullOrEmpty(log.DoiTuong))
+                                    {
+                                        <div class="text-muted small mt-1">@log.DoiTuong (ID: @log.DoiTuongId)</div>
+                                    }
+                                </td>
+                                <td class="small text-muted" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@log.UserAgent">
+                                    <i class="fas fa-globe me-1"></i>@log.DiaChiIP<br/>
+                                    <i class="fas fa-desktop me-1"></i>@log.UserAgent
+                                </td>
+                                <td class="text-center">
+                                    @if (log.KetQua == "ThanhCong")
+                                    {
+                                        <span class="text-success"><i class="fas fa-check-circle fs-5" title="Thành công"></i></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger" title="@log.LyDoThatBai"><i class="fas fa-times-circle fs-5"></i></span>
+                                    }
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Không có dữ liệu nhật ký phù hợp</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    @if (ViewBag.TongSoTrang > 1)
+    {
+        <div class="card-footer bg-white text-center">
+            <div class="btn-group">
+                @for (int i = 1; i <= ViewBag.TongSoTrang; i++)
+                {
+                    <a href="?trang=@i&tuNgay=@ViewBag.TuNgay&denNgay=@ViewBag.DenNgay&userName=@ViewBag.UserName&hanhDong=@ViewBag.HanhDong" 
+                       class="btn btn-sm @(i == ViewBag.TrangHienTai ? "btn-primary" : "btn-outline-primary")">@i</a>
+                }
+            </div>
+        </div>
+    }
+</div>

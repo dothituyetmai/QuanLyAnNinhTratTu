@@ -1,0 +1,143 @@
+@{
+    ViewData["Title"] = "Báo cáo ngày";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var ngayBC = ViewBag.NgayChinh as DateTime? ?? DateTime.Today;
+    var ttxh = ViewBag.TTXH as IEnumerable<QuanLyAnNinhTratTu.Models.VuViecTTXH> ?? new List<QuanLyAnNinhTratTu.Models.VuViecTTXH>();
+    var anct = ViewBag.ANCT as IEnumerable<QuanLyAnNinhTratTu.Models.VuViecANCT> ?? new List<QuanLyAnNinhTratTu.Models.VuViecANCT>();
+    var tinBao = ViewBag.TinBao as IEnumerable<QuanLyAnNinhTratTu.Models.TinBao> ?? new List<QuanLyAnNinhTratTu.Models.TinBao>();
+}
+
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Chọn ngày báo cáo</label>
+                <input type="date" name="ngay" class="form-control" value="@ViewBag.NgayBC" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i>Xem</button>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-outline-success w-100" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i>In báo cáo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="printArea">
+    <div class="text-center mb-4">
+        <h5 style="color:#1a3a5c; font-weight:700">BÁO CÁO TÌNH HÌNH AN NINH TRẬT TỰ TRONG NGÀY</h5>
+        <h6>Ngày @ngayBC.ToString("dd") tháng @ngayBC.ToString("MM") năm @ngayBC.Year</h6>
+        <hr/>
+    </div>
+
+    <!-- Vụ việc TTXH -->
+    <div class="card mb-3">
+        <div class="card-header" style="background:#1a3a5c; color:white">
+            <strong>I. VỤ VIỆC TRẬT TỰ XÃ HỘI (@ttxh.Count() vụ)</strong>
+        </div>
+        <div class="card-body p-0">
+            @{ int stt = 1; }
+            @if (!ttxh.Any())
+            {
+                <p class="text-center text-muted p-3 mb-0">Không có vụ việc TTXH trong ngày này.</p>
+            }
+            else
+            {
+                <table class="table table-bordered mb-0" style="font-size:13px">
+                    <thead><tr><th>STT</th><th>Tên vụ việc</th><th>Nơi xảy ra</th><th>Nhóm</th><th>Kết quả</th><th>Thiệt hại</th></tr></thead>
+                    <tbody>
+                        @foreach (var v in ttxh)
+                        {
+                            <tr>
+                                <td class="text-center">@stt++</td>
+                                <td><strong>@v.TenVuViec</strong></td>
+                                <td>@v.NoiXayRaXa @v.NoiXayRaTinh</td>
+                                <td>@v.NhomVuViec</td>
+                                <td>@v.KetQuaXuLy</td>
+                                <td class="text-end">@v.TongThietHai.ToString("N0")₫</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-dark">
+                            <td colspan="5" class="text-end fw-bold">Tổng thiệt hại:</td>
+                            <td class="text-end fw-bold">@ttxh.Sum(v => v.TongThietHai).ToString("N0")₫</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            }
+        </div>
+    </div>
+
+    <!-- Vụ việc ANCT -->
+    <div class="card mb-3">
+        <div class="card-header" style="background:#7b1f1f; color:white">
+            <strong>II. VỤ VIỆC AN NINH CHÍNH TRỊ (@anct.Count() vụ)</strong>
+        </div>
+        <div class="card-body p-0">
+            @{ stt = 1; }
+            @if (!anct.Any())
+            { <p class="text-center text-muted p-3 mb-0">Không có vụ việc ANCT trong ngày này.</p> }
+            else
+            {
+                <table class="table table-bordered mb-0" style="font-size:13px">
+                    <thead><tr><th>STT</th><th>Tên vụ việc</th><th>Địa bàn</th><th>Số lượt</th><th>Tình trạng</th></tr></thead>
+                    <tbody>
+                        @foreach (var v in anct)
+                        {
+                            <tr><td class="text-center">@stt++</td><td>@v.TenVuViec</td>
+                                <td>@v.Xa @v.Tinh</td><td>@v.SoLuot/@v.SoLuotNguoiThamGia</td>
+                                <td>@(v.TinhTrangGiaiQuyet == "DaGiaiQuyetOnDinh" ? "Đã ổn định" : "Chưa ổn định")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <!-- Tin báo -->
+    <div class="card mb-3">
+        <div class="card-header" style="background:#1a5c3a; color:white">
+            <strong>III. TIN BÁO TỐ GIÁC TỘI PHẠM (@tinBao.Count() tin)</strong>
+        </div>
+        <div class="card-body p-0">
+            @{ stt = 1; }
+            @if (!tinBao.Any())
+            { <p class="text-center text-muted p-3 mb-0">Không có tin báo trong ngày này.</p> }
+            else
+            {
+                <table class="table table-bordered mb-0" style="font-size:13px">
+                    <thead><tr><th>STT</th><th>Người tố giác</th><th>Nhóm tội danh</th><th>Nơi xảy ra</th><th>Kết quả</th></tr></thead>
+                    <tbody>
+                        @foreach (var t in tinBao)
+                        {
+                            <tr><td class="text-center">@stt++</td><td>@t.TenNguoiToGiac</td>
+                                <td>@t.NhomToiDanh</td><td>@t.NoiXayRa</td>
+                                <td>@(t.KetQuaXuLy ?? "Đang xác minh")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6 text-center">
+            <p><em>Người lập báo cáo</em><br/><br/><br/><strong>@User.Identity?.Name</strong></p>
+        </div>
+        <div class="col-md-6 text-center">
+            <p><em>Trực ban CAT</em><br/><br/><br/><strong>Ký, ghi rõ họ tên</strong></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        .sidebar, .topbar, .card-body form, button { display: none !important; }
+        .main-content { margin-left: 0 !important; }
+        .content-area { padding: 0 !important; }
+    }
+</style>

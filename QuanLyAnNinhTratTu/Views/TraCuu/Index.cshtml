@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Tra cứu thông tin";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body d-flex flex-column justify-content-center">
+                <div class="mb-3" style="font-size:50px; color:#1a3a5c"><i class="fas fa-gavel"></i></div>
+                <h5 class="fw-bold">Tra cứu vụ việc TTXH</h5>
+                <p class="text-muted small">Tìm kiếm theo tên, mã, nhóm vụ việc và thời gian</p>
+                <a asp-action="VuViecTTXH" class="btn btn-primary mt-auto">
+                    <i class="fas fa-search me-1"></i>Tra cứu ngay
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body d-flex flex-column justify-content-center">
+                <div class="mb-3" style="font-size:50px; color:#7b1f1f"><i class="fas fa-user-times"></i></div>
+                <h5 class="fw-bold">Tra cứu đối tượng</h5>
+                <p class="text-muted small">Tìm kiếm theo họ tên, CCCD, ngày sinh</p>
+                <a asp-action="DoiTuongCaNhan" class="btn btn-danger mt-auto">
+                    <i class="fas fa-search me-1"></i>Tra cứu ngay
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body d-flex flex-column justify-content-center">
+                <div class="mb-3" style="font-size:50px; color:#1a5c3a"><i class="fas fa-bell"></i></div>
+                <h5 class="fw-bold">Tra cứu tin báo</h5>
+                <p class="text-muted small">Tìm kiếm theo người tố giác, nội dung</p>
+                <a asp-action="TinBao" class="btn btn-success mt-auto">
+                    <i class="fas fa-search me-1"></i>Tra cứu ngay
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

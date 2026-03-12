@@ -1,0 +1,267 @@
+@model List<QuanLyAnNinhTratTu.Models.DmDonVi>
+@{
+    ViewData["Title"] = "Danh mục Cơ quan / Đơn vị";
+    var dsCha = ViewBag.DsDonViCha as List<QuanLyAnNinhTratTu.Models.DmDonVi>;
+}
+
+<div class="page-title">Danh mục cơ quan - đơn vị - Thêm mới</div>
+
+<div class="split-view">
+    <!-- ===== FORM THÊM MỚI ===== -->
+    <div class="split-form-panel">
+        <form asp-action="DonViCreate" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label required">Tên đơn vị</label>
+                <input name="TenDonVi" class="form-control" placeholder="Nhập tên đơn vị..." required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Đơn vị cha</label>
+                <select name="DonViChaId" class="form-select">
+                    <option value="">-- Không có (đơn vị gốc) --</option>
+                    @foreach (var dv in dsCha ?? new())
+                    {
+                        <option value="@dv.DonViId">@dv.TenDonVi</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label required">Ký hiệu đơn vị</label>
+                <input name="KyHieuDonVi" class="form-control" placeholder="VD: CATĐT" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Thứ tự hiển thị</label>
+                <input name="ThuTuHienThi" type="number" class="form-control" value="1" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label required">Cấp</label>
+                <div class="btn-group d-flex" role="group">
+                    <input type="radio" class="btn-check" name="IsRoot" id="capTinh" value="true" checked />
+                    <label class="btn btn-outline-secondary flex-fill" for="capTinh">Tỉnh</label>
+                    <input type="radio" class="btn-check" name="IsRoot" id="capXa" value="false" />
+                    <label class="btn btn-outline-secondary flex-fill" for="capXa">Xã</label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    Tên hiển thị trên phần mềm sau khi đăng nhập
+                    <small class="text-muted d-block">(VD: CÔNG AN TX GÒ CÔNG, CA XÃ PHÚ THƯỢNG) (nên viết tắt cho gọn)</small>
+                </label>
+                <input name="TenHienThi" class="form-control" placeholder="Nhập tên hiển thị ngắn..." />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    Tên xã/huyện/tỉnh dùng hiển thị địa điểm trong báo cáo
+                    <small class="text-muted d-block">VD: Hà Nội, ngày 15 tháng 02 năm 2022</small>
+                </label>
+                <input name="TenDiaDiem" class="form-control" placeholder="VD: Đồng Tháp" />
+            </div>
+            <button type="submit" class="btn-add"><i class="fas fa-plus me-1"></i> Thêm dữ liệu</button>
+        </form>
+    </div>
+
+    <!-- ===== BẢNG DANH SÁCH ===== -->
+    <div class="split-table-panel">
+        <div class="table-toolbar">
+            <form method="get" style="display:flex;gap:8px;align-items:center;width:100%;">
+                <select class="action-select" onchange="handleBulkAction(this, '@Url.Action("DonViDeleteBulk")')" disabled>
+                    <option value="">Chọn hành động</option>
+                    <option value="delete">Xóa các mục đã chọn</option>
+                </select>
+                <select name="trangThai" class="status-select" onchange="this.form.submit()">
+                    <option value="">Tất cả</option>
+                    @if (ViewBag.TrangThai == "active") { <option value="active" selected="selected">Đang hoạt động</option> }
+                    else { <option value="active">Đang hoạt động</option> }
+                    @if (ViewBag.TrangThai == "inactive") { <option value="inactive" selected="selected"> Đã khóa</option> }
+                    else { <option value="inactive"> Đã khóa</option> }
+                </select>
+                <div class="search-box" style="flex:1">
+                    <input name="search" value="@ViewBag.Search" placeholder="Tìm kiếm..." />
+                    <button type="submit" class="btn-go"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+        </div>
+        @{
+            string sortBy = ViewBag.SortBy ?? "";
+            string sortDir = ViewBag.SortDir ?? "asc";
+            string nextDir = sortDir == "asc" ? "desc" : "asc";
+            Func<string,string> sortIcon = col => sortBy == col ? (sortDir == "asc" ? "↑" : "↓") : "⇅";
+            Func<string,string> sortUrl  = col => $"?search={ViewBag.Search}&trangThai={ViewBag.TrangThai}&sortBy={col}&sortDir={(sortBy==col ? nextDir : "asc")}";
+        }
+        <table class="dm-table">
+            <thead>
+                <tr>
+                    <th class="bulk-select-col"><input type="checkbox" id="selectAll" /></th>
+                    <th><a href="@sortUrl("ten")" class="sort-link">Tên đơn vị <span class="sort-icon">@sortIcon("ten")</span></a></th>
+                    <th><a href="@sortUrl("kyhieu")" class="sort-link">Ký hiệu đơn vị <span class="sort-icon">@sortIcon("kyhieu")</span></a></th>
+                    <th style="text-align:center"><a href="@sortUrl("thu_tu")" class="sort-link">Thứ tự <span class="sort-icon">@sortIcon("thu_tu")</span></a></th>
+                    <th><a href="@sortUrl("cap")" class="sort-link">Cấp <span class="sort-icon">@sortIcon("cap")</span></a></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5"><div class="no-data"><i class="fas fa-inbox"></i>Không có dữ liệu</div></td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    bool isParent = item.IsRoot == true && item.DonViChaId == null;
+                    string rowId = $"row-{item.DonViId}";
+                    string groupClass = item.DonViChaId.HasValue ? $"child-of-{item.DonViChaId}" : "";
+                    <tr class="@(item.TrangThai != "active" ? "row-inactive" : "") @groupClass" id="@rowId">
+                        <td class="bulk-select-col"><input type="checkbox" class="row-checkbox" value="@item.DonViId" /></td>
+                        <td class="name-cell">
+                            <span class="name-content">
+                            @if (isParent)
+                            {
+                                <span class="toggle-arrow text-primary fw-bold"
+                                      style="cursor:pointer;user-select:none;"
+                                      data-parent="@item.DonViId"
+                                      title="Nhấn để thu gọn/mở rộng">▼</span><text> </text>
+                            }
+                            else if (item.IsRoot == true)
+                            {
+                                <text>&nbsp;&nbsp;</text><span class="text-primary">▸</span><text> </text>
+                            }
+                            else
+                            {
+                                <text>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</text>
+                            }
+                            <a href="#" class="action-link" onclick="editItem(@item.DonViId, '@Html.Raw(item.TenDonVi?.Replace("'","\\'")??"")','@Html.Raw(item.KyHieuDonVi?.Replace("'","\\'")??"")','@Html.Raw(item.TenHienThi?.Replace("'","\\'")??"")','@Html.Raw(item.TenDiaDiem?.Replace("'","\\'")??"")','@(item.IsRoot == true ? "true" : "false")',@(item.DonViChaId?.ToString()??"null"),@item.ThuTuHienThi); return false;">@item.TenDonVi</a>
+                            </span>
+                            <div class="row-actions">
+                                <a href="#" class="action-link"
+                                   onclick="editItem(@item.DonViId, '@Html.Raw(item.TenDonVi?.Replace("'","\\'")??"")','@Html.Raw(item.KyHieuDonVi?.Replace("'","\\'")??"")','@Html.Raw(item.TenHienThi?.Replace("'","\\'")??"")','@Html.Raw(item.TenDiaDiem?.Replace("'","\\'")??"")','@(item.IsRoot == true ? "true" : "false")',@(item.DonViChaId?.ToString()??"null"),@item.ThuTuHienThi); return false;">Sửa</a>
+                                <form asp-action="DonViToggle" method="post" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.DonViId" />
+                                    <button type="submit" class="action-link danger">@(item.TrangThai == "active" ? "Khóa" : "Mở")</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>@item.KyHieuDonVi</td>
+                        <td style="text-align:center">@item.ThuTuHienThi</td>
+                        <td><span class="badge @(item.IsRoot == true ? "bg-primary" : "bg-secondary")">@(item.IsRoot == true ? "Tỉnh" : "Xã")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="dm-pagination">
+            <span>Tất cả: @Model.Count()</span>
+            <button class="page-btn active">1</button>
+            <select class="status-select"><option>100 / page ∨</option></select>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sửa -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+        <div class="modal-header" style="background:#1a3a5c;color:white">
+            <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Chỉnh sửa đơn vị</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form asp-action="DonViEdit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="DonViId" id="editId" />
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label required">Tên đơn vị</label>
+                        <input name="TenDonVi" id="editTen" class="form-control" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Ký hiệu</label>
+                        <input name="KyHieuDonVi" id="editKyHieu" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Đơn vị cha</label>
+                        <select name="DonViChaId" id="editDonViChaId" class="form-select">
+                            <option value="">-- Không có --</option>
+                            @foreach (var dv in dsCha ?? new())
+                            {
+                                <option value="@dv.DonViId">@dv.TenDonVi</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Thứ tự</label>
+                        <input name="ThuTuHienThi" id="editThuTu" type="number" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Cấp</label>
+                        <div class="btn-group d-flex" role="group">
+                            <input type="radio" class="btn-check" name="IsRoot" id="editCapTinh" value="true" />
+                            <label class="btn btn-outline-secondary flex-fill" for="editCapTinh">Tỉnh</label>
+                            <input type="radio" class="btn-check" name="IsRoot" id="editCapXa" value="false" />
+                            <label class="btn btn-outline-secondary flex-fill" for="editCapXa">Xã</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tên hiển thị ngắn (sau đăng nhập)</label>
+                        <input name="TenHienThi" id="editTenHienThi" class="form-control" placeholder="VD: CA XÃ PHÚ THƯỢNG" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Tên địa điểm trong báo cáo</label>
+                        <input name="TenDiaDiem" id="editTenDiaDiem" class="form-control" placeholder="VD: Đồng Tháp" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Cập nhật</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+
+@section Scripts {
+<script>
+function editItem(id, ten, kyHieu, tenHienThi, tenDiaDiem, isRoot, donViChaId, thuTu) {
+    document.getElementById('editId').value = id;
+    document.getElementById('editTen').value = ten;
+    document.getElementById('editKyHieu').value = kyHieu;
+    document.getElementById('editTenHienThi').value = tenHienThi;
+    document.getElementById('editTenDiaDiem').value = tenDiaDiem;
+    document.getElementById('editThuTu').value = thuTu || 1;
+    document.getElementById('editCapTinh').checked = isRoot === 'true';
+    document.getElementById('editCapXa').checked = isRoot !== 'true';
+    var selCha = document.getElementById('editDonViChaId');
+    if (donViChaId && donViChaId !== 'null') selCha.value = donViChaId;
+    else selCha.value = '';
+    new bootstrap.Modal(document.getElementById('editModal')).show();
+}
+
+// === TOGGLE ẨN/HIỆN HÀNG CON ===
+document.querySelectorAll('.toggle-arrow').forEach(function(arrow) {
+    arrow.addEventListener('click', function() {
+        var parentId = this.getAttribute('data-parent');
+        var children = document.querySelectorAll('.child-of-' + parentId);
+        var isExpanded = this.textContent.trim() === '▼';
+        if (isExpanded) {
+            // Thu gọn
+            children.forEach(function(row) { row.style.display = 'none'; });
+            arrow.textContent = '▶';
+            arrow.style.color = '#6c757d';
+        } else {
+            // Mở rộng
+            children.forEach(function(row) { row.style.display = ''; });
+            arrow.textContent = '▼';
+            arrow.style.color = '#0d6efd';
+        }
+    });
+});
+
+document.getElementById('selectAll')?.addEventListener('change', function() {
+    var checkboxes = document.querySelectorAll('.row-checkbox');
+    for (var checkbox of checkboxes) {
+        checkbox.checked = this.checked;
+    }
+});
+</script>
+<style>
+.sort-link { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.sort-link:hover { color: #0d6efd; }
+.toggle-arrow { font-size: 12px; margin-right: 2px; transition: transform 0.2s; }
+</style>
+}

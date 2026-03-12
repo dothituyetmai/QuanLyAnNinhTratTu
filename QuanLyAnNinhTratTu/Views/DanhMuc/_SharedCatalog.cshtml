@@ -1,0 +1,12 @@
+@* Shared simple split-view for: NguonTin, BienPhapXuLy, KetQuaXuLy *@
+@model dynamic
+@{
+    var modelName = (string)ViewData["ModelName"];
+    var createAction = (string)ViewData["CreateAction"];
+    var editAction = (string)ViewData["EditAction"];
+    var toggleAction = (string)ViewData["ToggleAction"];
+    var fieldLabel = (string)ViewData["FieldLabel"];
+    var fieldName = (string)ViewData["FieldName"];
+    var idField = (string)ViewData["IdField"];
+}
+@* Not used - individual views below *@

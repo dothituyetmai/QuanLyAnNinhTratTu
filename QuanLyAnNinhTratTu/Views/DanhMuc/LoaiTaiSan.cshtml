@@ -1,0 +1,220 @@
+@model List<QuanLyAnNinhTratTu.Models.DmLoaiTaiSan>
+@{
+    ViewData["Title"] = "Danh mục loại tài sản";
+}
+
+<div class="page-title">Danh mục loại tài sản - Thêm mới</div>
+
+<div class="split-view">
+    <!-- CỘT TRÁI: FORM THÊM MỚI -->
+    <div class="split-form-panel">
+        <form asp-action="LoaiTaiSanCreate" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label class="form-label required">Tên tài sản/tang vật</label>
+                <input name="TenTaiSan" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Tài sản hay tang vật</label>
+                <select name="TaiSan_HienVat" class="form-select">
+                    <option value="1">Tài sản</option>
+                    <option value="2">Tang vật</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Đơn vị tính</label>
+                <select name="DonViTinh" class="form-select">
+                    <option value="">-- Chọn đơn vị tính --</option>
+                    @foreach (var dvt in (List<QuanLyAnNinhTratTu.Models.DmDonViTinh>)ViewBag.DsDonViTinh)
+                    {
+                        <option value="@dvt.DonViTinhId">@dvt.TenDonViTinh</option>
+                    }
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-add mb-4">
+                Thêm dữ liệu
+            </button>
+
+            <!-- Ghi chú lưu ý -->
+            <div class="alert alert-info mt-3" role="alert" style="background-color: #e3f2fd; border: 1px solid #b6d4fe; border-radius: 4px; font-size: 0.9em;">
+                <i class="fas fa-info-circle me-1" style="color:#0a58ca"></i>
+                Ghi chú: Những bản ghi không cho phép chỉnh sửa là những nội dung theo quy định dùng báo cáo thống kê các biểu A.
+                <button type="button" class="btn-close float-end" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.5em; margin-top: 3px;"></button>
+            </div>
+        </form>
+    </div>
+
+    <!-- CỘT PHẢI: BẢNG DỮ LIỆU -->
+    <div class="split-table-panel">
+        <!-- TOOLBAR: BULK ACTION, FILTER, SEARCH -->
+        <div class="table-toolbar">
+            <form method="get" style="display:flex; gap:8px; align-items:center; width:100%;">
+                <!-- Dropdown Bulk Action -->
+                <select class="action-select" onchange="handleBulkAction(this, '@Url.Action("LoaiTaiSanDeleteBulk")')" disabled>
+                    <option value="">Chọn hành động</option>
+                    <option value="delete">Xóa các mục đã chọn</option>
+                </select>
+
+                <!-- Lọc trạng thái -->
+                <select name="trangThai" class="status-select" onchange="this.form.submit()">
+                    <option value="">Tất cả</option>
+                    <option value="active" selected="@(ViewBag.TrangThai == "active")">Đang hoạt động</option>
+                    <option value="inactive" selected="@(ViewBag.TrangThai == "inactive")">Ngừng hoạt động</option>
+                </select>
+
+                <!-- Thanh tìm kiếm -->
+                <div class="search-box" style="flex:1">
+                    <input name="search" value="@ViewBag.Search" placeholder="Tìm kiếm..." />
+                    <button type="submit" class="btn-go"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+        </div>
+
+        <!-- BẢNG DỮ LIỆU -->
+        <table class="dm-table">
+            <thead>
+                <tr>
+                    <th class="bulk-select-col">
+                        <input type="checkbox" id="selectAll" />
+                    </th>
+                    <th style="width:30%">Tên tài sản <span class="sort-icon">⇅</span></th>
+                    <th style="width:25%">Đơn vị tính <span class="sort-icon">⇅</span></th>
+                    <th style="width:25%">Tài sản hay tang vật <span class="sort-icon">⇅</span></th>
+                    <th style="width:120px">Trạng thái <span class="sort-icon">⇅</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5">
+                            <div class="no-data">
+                                <i class="fas fa-inbox"></i>
+                                Không có dữ liệu
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="bulk-select-col">
+                            @if (item.isDefault != 1)
+                            {
+                                <input type="checkbox" class="row-checkbox" value="@item.LoaiTaiSanId" />
+                            }
+                        </td>
+                        <td class="name-cell">
+                            <span class="name-content">@item.TenTaiSan</span>
+                            @if (item.isDefault != 1)
+                            {
+                                <div class="row-actions">
+                                    <a href="#" class="action-link" onclick="editItem(@item.LoaiTaiSanId, '@Html.Raw(item.TenTaiSan)', @(item.TaiSan_HienVat ?? 1), @(item.DonViTinh ?? 1))">Sửa</a>
+                                    <!-- Form Toggle Trạng thái -->
+                                    <form asp-action="LoaiTaiSanToggle" method="post" style="display:inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.LoaiTaiSanId" />
+                                        <button type="submit" class="action-link danger">
+                                            @(item.trang_thai == "active" ? "Khóa" : "Mở")
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            @{
+                                var dsDvt = (List<QuanLyAnNinhTratTu.Models.DmDonViTinh>)ViewBag.DsDonViTinh;
+                                var dvtItem = dsDvt?.FirstOrDefault(d => d.DonViTinhId == item.DonViTinh);
+                            }
+                            @dvtItem?.TenDonViTinh
+                        </td>
+                        <td>@(item.TaiSan_HienVat == 1 ? "Tài sản" : "Tang vật")</td>
+                        <td>
+                            <span class="@(item.trang_thai == "active" ? "badge-active" : "badge-inactive")">
+                                @(item.trang_thai == "active" ? "Đang hoạt động" : "Ngừng HĐ")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- PAGINATION -->
+        <div class="dm-pagination">
+            <span>Tất cả: @Model.Count()</span>
+            <button class="page-btn active">1</button>
+            <select class="status-select" style="margin-left: 10px;">
+                <option>100 / page</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SỬA LOẠI TÀI SẢN -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật Loại tài sản</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="LoaiTaiSanEdit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="LoaiTaiSanId" id="editId" />
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên tài sản/tang vật</label>
+                        <input name="TenTaiSan" id="editTen" class="form-control" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tài sản hay tang vật</label>
+                        <select name="TaiSan_HienVat" id="editLoai" class="form-select">
+                            <option value="1">Tài sản</option>
+                            <option value="2">Tang vật</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Đơn vị tính</label>
+                        <select name="DonViTinh" id="editDvt" class="form-select">
+                            <option value="">-- Chọn đơn vị tính --</option>
+                            @foreach (var dvt in (List<QuanLyAnNinhTratTu.Models.DmDonViTinh>)ViewBag.DsDonViTinh)
+                            {
+                                <option value="@dvt.DonViTinhId">@dvt.TenDonViTinh</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Lưu dữ liệu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function editItem(id, ten, tsType, dvtValue) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editTen').value = ten;
+            document.getElementById('editLoai').value = tsType;
+            document.getElementById('editDvt').value = dvtValue;
+            var editModal = new bootstrap.Modal(document.getElementById('editModal'));
+            editModal.show();
+        }
+
+        // Chọn tất cả
+        document.getElementById('selectAll')?.addEventListener('change', function() {
+            var checkboxes = document.querySelectorAll('.row-checkbox');
+            for (var checkbox of checkboxes) {
+                checkbox.checked = this.checked;
+            }
+            // Trigger change event to update the bulk action dropdown state
+            if(checkboxes.length > 0) {
+                 checkboxes[0].dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    </script>
+}

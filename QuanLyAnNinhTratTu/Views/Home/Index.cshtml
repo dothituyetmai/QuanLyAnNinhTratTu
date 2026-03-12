@@ -1,0 +1,149 @@
+﻿@{
+    ViewData["Title"] = "Dashboard - Tổng quan";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <h3 class="text-center text-primary mb-4 text-uppercase" style="font-weight: 500;">THỐNG KÊ SỐ VỤ VIỆC, TIN BÁO TRONG NGÀY</h3>
+
+    <div class="row g-3">
+        <!-- Hàng 1 -->
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="/VuViecTTXH/Index" class="stat-card dashboard-card bg-teal text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Trật tự xã hội</div>
+                    <div class="stat-value">@ViewBag.TongVuViecTTXH</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-users-cog"></i> <!-- Replace with appropriate icon -->
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="#" class="stat-card dashboard-card bg-green text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Ma túy</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-ban"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="/CongTacKhac/ATGT" class="stat-card dashboard-card bg-blue text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">An toàn giao thông</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-car-crash"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="#" class="stat-card dashboard-card bg-dark text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">CNTT, mạng VT</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-user-secret"></i>
+                </div>
+            </a>
+        </div>
+
+        <!-- Hàng 2 -->
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="#" class="stat-card dashboard-card bg-red text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Cháy nổ, CN, CH</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-fire-extinguisher"></i>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="#" class="stat-card dashboard-card bg-orange text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Quản lý kinh tế</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="/VuViecANCT/Index" class="stat-card dashboard-card bg-navy text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Xâm phạm ANQG</div>
+                    <div class="stat-value">@ViewBag.TongVuViecANCT</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="#" class="stat-card dashboard-card bg-olive text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Môi trường, ATTP</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-leaf"></i>
+                </div>
+            </a>
+        </div>
+
+        <!-- Hàng 3 -->
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="/VuViecTTXH/TheoDoi" class="stat-card dashboard-card bg-gold text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Vụ việc đang theo dõi</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-handcuffs"></i> <!-- Requires FontAwesome v6 or fallback -->
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="#" class="stat-card dashboard-card bg-brown text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Khiếu kiện, BT, ĐC</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-users"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <a href="/TraCuu/Index" class="stat-card dashboard-card bg-seagreen text-decoration-none">
+                <div class="stat-content">
+                    <div class="stat-label">Tin báo</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-icon-bg">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <!-- Emtpy block to match 12 column layout or placeholder -->
+        </div>
+    </div>
+</div>

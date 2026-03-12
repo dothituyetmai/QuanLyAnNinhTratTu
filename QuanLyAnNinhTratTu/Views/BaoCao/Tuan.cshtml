@@ -1,0 +1,80 @@
+@{
+    ViewData["Title"] = "Báo cáo tuần";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var tu = ViewBag.TuNgayChinh as DateTime? ?? DateTime.Today.AddDays(-6);
+    var den = ViewBag.DenNgayChinh as DateTime? ?? DateTime.Today;
+    var ttxh = ViewBag.TTXH as IEnumerable<QuanLyAnNinhTratTu.Models.VuViecTTXH> ?? new List<QuanLyAnNinhTratTu.Models.VuViecTTXH>();
+    var anct = ViewBag.ANCT as IEnumerable<QuanLyAnNinhTratTu.Models.VuViecANCT> ?? new List<QuanLyAnNinhTratTu.Models.VuViecANCT>();
+    var tinBao = ViewBag.TinBao as IEnumerable<QuanLyAnNinhTratTu.Models.TinBao> ?? new List<QuanLyAnNinhTratTu.Models.TinBao>();
+}
+
+<div class="card mb-3">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3"><label class="form-label small fw-bold mb-1">Từ ngày</label>
+                <input type="date" name="tuNgay" class="form-control" value="@ViewBag.TuNgay" /></div>
+            <div class="col-md-3"><label class="form-label small fw-bold mb-1">Đến ngày</label>
+                <input type="date" name="denNgay" class="form-control" value="@ViewBag.DenNgay" /></div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i>Xem</button>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-outline-success w-100" onclick="window.print()"><i class="fas fa-print me-1"></i>In</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="printArea">
+    <div class="text-center mb-4">
+        <h5 style="color:#1a3a5c; font-weight:700">BÁO CÁO TỔNG HỢP TÌNH HÌNH AN NINH TRẬT TỰ TUẦN</h5>
+        <h6>Từ ngày @tu.ToString("dd/MM/yyyy") đến ngày @den.ToString("dd/MM/yyyy")</h6>
+        <hr/>
+    </div>
+
+    <!-- Tổng hợp số liệu -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card text-center" style="background:#1a3a5c; color:white">
+                <div class="card-body"><div class="fs-1 fw-bold">@ttxh.Count()</div><div>Vụ việc TTXH</div>
+                <small>Thiệt hại: @ttxh.Sum(v => v.TongThietHai).ToString("N0")₫</small></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center" style="background:#7b1f1f; color:white">
+                <div class="card-body"><div class="fs-1 fw-bold">@anct.Count()</div><div>Vụ việc ANCT</div></div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center" style="background:#1a5c3a; color:white">
+                <div class="card-body"><div class="fs-1 fw-bold">@tinBao.Count()</div><div>Tin báo tố giác</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng chi tiết tương tự báo cáo ngày -->
+    <div class="card mb-3">
+        <div class="card-header" style="background:#1a3a5c; color:white"><strong>TTXH - Chi tiết (@ttxh.Count() vụ)</strong></div>
+        <div class="card-body p-0">
+            @{ int stt = 1; }
+            @if (!ttxh.Any()) { <p class="text-center text-muted p-3">Không có dữ liệu</p> }
+            else {
+                <table class="table table-bordered mb-0" style="font-size:13px">
+                    <thead><tr><th>STT</th><th>Tên vụ việc</th><th>Ngày</th><th>Nơi xảy ra</th><th>Nhóm</th><th>Kết quả</th></tr></thead>
+                    <tbody>@foreach (var v in ttxh) {
+                        <tr><td class="text-center">@stt++</td><td>@v.TenVuViec</td>
+                            <td>@v.NgayTiepNhan.ToString("dd/MM")</td>
+                            <td>@v.NoiXayRaXa @v.NoiXayRaTinh</td><td>@v.NhomVuViec</td><td>@v.KetQuaXuLy</td></tr>
+                    }</tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6 text-center"><p><em>Người tổng hợp</em><br/><br/><br/><strong>@User.Identity?.Name</strong></p></div>
+        <div class="col-md-6 text-center"><p><em>Trưởng phòng phê duyệt</em><br/><br/><br/><strong>Ký, ghi rõ họ tên</strong></p></div>
+    </div>
+</div>
+
+<style>@@media print { .sidebar, .topbar, .card-body form, button { display: none !important; } .main-content { margin-left: 0 !important; } }</style>

@@ -1,0 +1,374 @@
+@model IEnumerable<QuanLyAnNinhTratTu.Models.VuViecTTXH>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Danh sách vụ việc TTXH";
+    var dsNhom = ViewBag.DanhMucNhomVuViec as List<SelectListItem> ?? new();
+    var dsDonVi = ViewBag.DanhMucDonVi as List<SelectListItem> ?? new();
+    var dsKetQua = ViewBag.DanhMucKetQuaXuLy as List<SelectListItem> ?? new();
+    var dsTenVuViec = ViewBag.DanhMucTenVuViec as List<SelectListItem> ?? new();
+    var dsXa = ViewBag.DanhMucXa as List<SelectListItem> ?? new();
+}
+
+<style>
+/* Styling for Index match target design */
+.action-bar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.action-bar-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1a3a5c;
+    text-transform: uppercase;
+}
+.btn-top {
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    color: white;
+    margin-left: 8px;
+}
+.btn-top-green { background-color: #28a745; }
+.btn-top-orange { background-color: #fd7e14; }
+.btn-top-blue { background-color: #0d6efd; }
+
+.filter-box {
+    background: #fff;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.filter-label {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 4px;
+    display: block;
+}
+.filter-control {
+    width: 100%;
+    padding: 6px 12px;
+    font-size: 13px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    background-color: #f8f9fa;
+}
+.date-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 2px 8px;
+}
+.date-group input {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    width: 100%;
+    outline: none;
+}
+.input-group-search {
+    display: flex;
+}
+.input-group-search input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+}
+.input-group-search button {
+    background: #0d6efd;
+    color: white;
+    border: 1px solid #0d6efd;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    padding: 0 12px;
+}
+.checkbox-group {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    height: 32px;
+    font-size: 13px;
+}
+.checkbox-group input { margin-right: 4px; }
+
+.table-panel {
+    background: #fff;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.table-custom {
+    width: 100%;
+    font-size: 13px;
+    border-collapse: collapse;
+}
+.table-custom th {
+    background: #4e88e5;
+    color: white;
+    font-weight: 500;
+    padding: 12px 10px;
+    border: none;
+}
+.table-custom th:first-child { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+.table-custom th:last-child { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+.table-custom td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #eef2f5;
+    vertical-align: top;
+    color: #333;
+}
+.table-custom tr:hover { background-color: #f8f9fa; }
+
+.badge-pl-gray { background: #8e959b; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 11px; }
+.badge-pl-orange { background: #fd7e14; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 11px; }
+.badge-pl-red { background: #dc3545; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 11px; }
+
+.badge-bc-gray { background: #e9ecef; color: #6c757d; border: 1px solid #ced4da; padding: 4px 12px; border-radius: 12px; font-size: 11px; }
+.badge-bc-blue { background: #e7f1ff; color: #0d6efd; border: 1px solid #b6d4fe; padding: 4px 12px; border-radius: 12px; font-size: 11px; }
+
+/* Quick Actions on Hover */
+.row-actions { visibility: hidden; opacity: 0; font-size: 0.8rem; margin-top: 6px; transition: opacity 0.2s ease-in-out; }
+.hover-row:hover .row-actions { visibility: visible; opacity: 1; }
+.row-actions a { cursor: pointer; text-decoration: none; margin-right: 12px; font-weight: 500; }
+.action-edit { color: #198754; }
+.action-delete { color: #dc3545; }
+.action-move { color: #fd7e14; }
+</style>
+
+<div class="action-bar-top">
+    <div class="action-bar-title">DANH SÁCH VỤ VIỆC TRẬT TỰ XÃ HỘI</div>
+    <div>
+        <button class="btn-top btn-top-green"><i class="fas fa-file-excel me-1"></i>Kết xuất báo cáo vụ việc</button>
+        <button class="btn-top btn-top-green"><i class="fas fa-exchange-alt me-1"></i>Chuyển vụ việc sang tỉnh khác</button>
+        <button class="btn-top btn-top-orange"><i class="fas fa-compress-arrows-alt me-1"></i>Gộp vụ việc</button>
+        <button class="btn-top btn-top-orange"><i class="fas fa-expand-arrows-alt me-1"></i>Tách vụ việc</button>
+        <a asp-action="Create" class="btn-top btn-top-blue text-decoration-none dropdown-toggle">Tiếp nhận vụ việc</a>
+    </div>
+</div>
+
+<div class="filter-box">
+    <form asp-action="Index" method="get">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="filter-label">Khoảng thời gian tiếp nhận</label>
+                <div class="date-group">
+                    <input type="text" placeholder="Từ ngày" onfocus="(this.type='date')" onblur="if(!this.value)this.type='text'" name="tuNgay" value="@ViewBag.TuNgay">
+                    <span class="text-muted"><i class="fas fa-arrow-right"></i></span>
+                    <input type="text" placeholder="Đến ngày" onfocus="(this.type='date')" onblur="if(!this.value)this.type='text'" name="denNgay" value="@ViewBag.DenNgay">
+                    <i class="far fa-calendar-alt text-muted"></i>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="filter-label">Danh mục nhóm vụ việc</label>
+                <select name="nhomVuViec" class="filter-control">
+                    <option value=""></option>
+                    @foreach (var item in dsNhom)
+                    {
+                        if ((string?)ViewBag.NhomVuViec == item.Text)
+                        { <option value="@item.Text" selected>@item.Text</option> }
+                        else
+                        { <option value="@item.Text">@item.Text</option> }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="filter-label">Danh mục tên vụ việc</label>
+                <select name="tenVuViec" class="filter-control">
+                    <option value=""></option>
+                    @foreach (var item in dsTenVuViec)
+                    {
+                        if ((string?)ViewBag.TenVuViec == item.Text)
+                        { <option value="@item.Value" selected>@item.Text</option> }
+                        else
+                        { <option value="@item.Value">@item.Text</option> }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="filter-label">Danh mục kết quả xử lý</label>
+                <select name="ketQuaXuLy" class="filter-control">
+                    <option value=""></option>
+                    @foreach (var item in dsKetQua)
+                    {
+                        if ((string?)ViewBag.KetQuaXuLy == item.Value)
+                        { <option value="@item.Value" selected>@item.Text</option> }
+                        else
+                        { <option value="@item.Value">@item.Text</option> }
+                    }
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="filter-label">Đơn vị xử lý</label>
+                <select name="donVi" class="filter-control">
+                    <option value=""></option>
+                    @foreach (var item in dsDonVi)
+                    {
+                        if ((string?)ViewBag.DonVi == item.Value)
+                        { <option value="@item.Value" selected>@item.Text</option> }
+                        else
+                        { <option value="@item.Value">@item.Text</option> }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="filter-label">Nội dung vụ việc</label>
+                <div class="input-group-search">
+                    <input type="text" name="tuKhoa" class="filter-control" value="@ViewBag.TuKhoa">
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="filter-label">Xã - nơi xảy ra</label>
+                <select name="xaXayRa" class="filter-control">
+                    <option value=""></option>
+                    @foreach (var item in dsXa)
+                    {
+                        if ((string?)ViewBag.XaXayRa == item.Text)
+                        { <option value="@item.Value" selected>@item.Text</option> }
+                        else
+                        { <option value="@item.Value">@item.Text</option> }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="filter-label">Tên đối tượng</label>
+                <div class="input-group-search">
+                    <input type="text" name="tenDoiTuong" class="filter-control" value="@ViewBag.TenDoiTuong">
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+            
+            <div class="col-md-12 d-flex justify-content-end mt-0">
+                <div style="width: 25%">
+                    <label class="filter-label">Loại vụ việc</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="isPPHS" value="true" @(ViewBag.IsPPHS == true ? "checked" : "")> PPHS</label>
+                        <label><input type="checkbox" name="isVPHC" value="true" @(ViewBag.IsVPHC == true ? "checked" : "")> VPHC</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="table-panel">
+    <table class="table-custom">
+        <thead>
+            <tr>
+                <th width="40" class="text-center"><input type="checkbox"></th>
+                <th width="25%">Tên vụ việc</th>
+                <th width="30%">Nội dung <i class="fas fa-sort"></i></th>
+                <th width="10%">Phân loại <i class="fas fa-sort"></i></th>
+                <th width="10%">Ngày xảy ra<br>Ngày BC <i class="fas fa-sort"></i></th>
+                <th width="10%">Đơn vị xử lý <i class="fas fa-sort"></i></th>
+                <th width="10%">Kết quả xử lý <i class="fas fa-sort"></i></th>
+                <th width="10%" class="text-center">Trạng thái BC ngày</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var vv in Model)
+            {
+                var tenDonVi = dsDonVi.FirstOrDefault(d => d.Value == vv.DonViXuLy)?.Text ?? vv.DonViXuLy;
+                var tenKetQua = dsKetQua.FirstOrDefault(d => d.Value == vv.KetQuaXuLy)?.Text ?? vv.KetQuaXuLy;
+                
+                <tr class="hover-row">
+                    <td class="text-center"><input type="checkbox" value="@vv.Id"></td>
+                    <td>
+                        <div class="fw-semibold text-primary" style="cursor:pointer" onclick="location.href='/VuViecTTXH/Details/@vv.Id'">@vv.TenVuViec</div>
+                        <div class="row-actions">
+                            <a href="/VuViecTTXH/Edit/@vv.Id" class="action-edit">Sửa</a>
+                            <a href="#" class="action-delete" onclick="if(confirm('Bạn có chắc muốn xóa?')) { document.getElementById('del_@vv.Id').submit(); return false; }">Xóa</a>
+                            <a href="#" class="action-move">Chuyển</a>
+                        </div>
+                        <form id="del_@vv.Id" asp-action="Delete" asp-route-id="@vv.Id" method="post" class="d-none">@Html.AntiForgeryToken()</form>
+                    </td>
+                    <td>
+                        <div class="text-muted" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" title="@vv.NoiDungChiTiet">
+                            @vv.NoiDungChiTiet
+                        </div>
+                    </td>
+                    <td>
+                        @if (vv.DauHieu == "PhamPhapHinhSu")
+                        {
+                            <span class="badge-pl-red">PP hình sự</span>
+                        }
+                        else if (vv.DauHieu == "ViPhamHanhChinh")
+                        {
+                            <span class="badge-pl-orange">Vi phạm HC</span>
+                        }
+                        else
+                        {
+                            <span class="badge-pl-gray">Chưa phân loại</span>
+                        }
+                    </td>
+                    <td class="text-muted" style="font-size:12px;">
+                        <span class="fw-bold text-dark">@(vv.ThoiGianXayRa?.ToString("HH:mm dd/MM/yyyy") ?? "")</span><br>
+                        @vv.NgayTiepNhan.ToString("dd/MM/yyyy")
+                    </td>
+                    <td class="text-muted">@tenDonVi</td>
+                    <td class="text-muted">@tenKetQua</td>
+                    <td class="text-center">
+                        <select class="form-select form-select-sm text-center fw-bold border" style="width: auto; font-size: 11px; cursor: pointer; color: @(vv.TrangThaiBaoCao == "DaBaoCao" ? "#0d6efd" : "#6c757d"); background-color: @(vv.TrangThaiBaoCao == "DaBaoCao" ? "#e7f1ff" : "#e9ecef");" onchange="updateTrangThai(@vv.Id, this)">
+                            @if (vv.TrangThaiBaoCao == "DaBaoCao") {
+                                <option value="DaBaoCao" selected>Đã báo cáo</option>
+                                <option value="ChuaBaoCao">Không báo cáo</option>
+                            } else {
+                                <option value="DaBaoCao">Đã báo cáo</option>
+                                <option value="ChuaBaoCao" selected>Không báo cáo</option>
+                            }
+                        </select>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+function updateTrangThai(id, selectElement) {
+    const val = selectElement.value;
+    
+    // Update color visually immediately
+    if (val === 'DaBaoCao') {
+        selectElement.style.color = '#0d6efd';
+        selectElement.style.backgroundColor = '#e7f1ff';
+    } else {
+        selectElement.style.color = '#6c757d';
+        selectElement.style.backgroundColor = '#e9ecef';
+    }
+
+    const formData = new FormData();
+    formData.append('id', id);
+    formData.append('trangThai', val);
+
+    fetch('/VuViecTTXH/UpdateTrangThaiBaoCaoNgay', {
+        method: 'POST',
+        body: formData
+    })
+    .then(r => {
+        if (!r.ok) {
+            alert('Lỗi cập nhật trạng thái');
+            // Revert changes
+            selectElement.value = val === 'DaBaoCao' ? 'ChuaBaoCao' : 'DaBaoCao';
+            if (val === 'DaBaoCao') {
+                selectElement.style.color = '#6c757d';
+                selectElement.style.backgroundColor = '#e9ecef';
+            } else {
+                selectElement.style.color = '#0d6efd';
+                selectElement.style.backgroundColor = '#e7f1ff';
+            }
+        }
+    })
+    .catch(() => alert('Lỗi kết nối'));
+}
+</script>
+}

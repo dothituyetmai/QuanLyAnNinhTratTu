@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Thống kê theo Thông tư 14";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row g-3">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Chọn biểu thống kê theo quy định của Thông tư 14/BCA. Dữ liệu được tổng hợp tự động từ hệ thống.
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <a asp-action="A02" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-body text-center py-4">
+                    <div class="mb-3" style="font-size:40px; color:#7b1f1f"><i class="fas fa-flag"></i></div>
+                    <h6 class="fw-bold">Biểu A02</h6>
+                    <small class="text-muted">Biểu tình, đình công, khiếu kiện đông người</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <a asp-action="A04" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-body text-center py-4">
+                    <div class="mb-3" style="font-size:40px; color:#1a3a5c"><i class="fas fa-gavel"></i></div>
+                    <h6 class="fw-bold">Biểu A04</h6>
+                    <small class="text-muted">Phạm pháp hình sự trật tự xã hội</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <a asp-action="A13" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-body text-center py-4">
+                    <div class="mb-3" style="font-size:40px; color:#1a5c3a"><i class="fas fa-bell"></i></div>
+                    <h6 class="fw-bold">Biểu A13</h6>
+                    <small class="text-muted">Thống kê tin báo tố giác tội phạm</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <a asp-action="A19" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-sm hover-card">
+                <div class="card-body text-center py-4">
+                    <div class="mb-3" style="font-size:40px; color:#7d5a1e"><i class="fas fa-road"></i></div>
+                    <h6 class="fw-bold">Biểu A19</h6>
+                    <small class="text-muted">Thống kê vi phạm an toàn giao thông</small>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<style>
+.hover-card { transition: all 0.2s; cursor: pointer; }
+.hover-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important; }
+</style>

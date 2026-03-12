@@ -1,0 +1,343 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản lý An ninh Trật tự</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <img src="~/images/logo.png" alt="Logo" onerror="this.style.display='none'" />
+            <div class="sidebar-brand-text">P.THAM MƯU</div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a class="menu-link" asp-controller="Home" asp-action="Index">
+                <div class="menu-label"><i class="fas fa-home menu-icon"></i> <span>Trang chủ</span></div>
+            </a>
+
+            <!-- Vụ việc TTXH -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-ttxh">
+                    <div class="menu-label"><i class="fas fa-gavel menu-icon"></i> <span>Vụ việc TTXH</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-ttxh">
+                    <a asp-controller="VuViecTTXH" asp-action="Create">Tiếp nhận vụ việc</a>
+                    <a asp-controller="VuViecTTXH" asp-action="Index">Danh sách vụ việc</a>
+                    <a asp-controller="VuViecTTXH" asp-action="ThuLy">Vụ việc thụ lý</a>
+                    <a asp-controller="VuViecTTXH" asp-action="TheoDoi">Vụ việc theo dõi</a>
+                    <a asp-controller="VuViecTTXH" asp-action="BaoCao">DS vụ việc báo cáo</a>
+                </div>
+            </div>
+
+            <!-- Vụ việc ANCT -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-anct">
+                    <div class="menu-label"><i class="fas fa-flag menu-icon"></i> <span>Vụ việc ANCT</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-anct">
+                    <a asp-controller="VuViecANCT" asp-action="Create">Tiếp nhận vụ việc</a>
+                    <a asp-controller="VuViecANCT" asp-action="Index">Danh sách vụ việc</a>
+                </div>
+            </div>
+
+            <!-- Các công tác khác -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-khac">
+                    <div class="menu-label"><i class="fas fa-tasks menu-icon"></i> <span>Các công tác khác</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-khac">
+                    <a asp-controller="CongTacKhac" asp-action="CongKhaiMatPhuc">DS công khai, mật phục</a>
+                    <a asp-controller="CongTacKhac" asp-action="ATGT">An toàn giao thông</a>
+                </div>
+            </div>
+
+            <!-- Danh sách đối tượng -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-doituong">
+                    <div class="menu-label"><i class="fas fa-users menu-icon"></i> <span>Danh sách đối tượng</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-doituong">
+                    <a asp-controller="DoiTuong" asp-action="CaNhan">Đối tượng thông thường</a>
+                    <a asp-controller="DoiTuong" asp-action="PhapNhan">Đối tượng Pháp nhân</a>
+                    <a asp-controller="DoiTuong" asp-action="CanBo">Đối tượng là cán bộ</a>
+                </div>
+            </div>
+
+            <!-- Báo cáo -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-baocao">
+                    <div class="menu-label"><i class="fas fa-file-alt menu-icon"></i> <span>Báo cáo</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-baocao">
+                    <a asp-controller="BaoCao" asp-action="Ngay">Báo cáo ngày</a>
+                    <a asp-controller="BaoCao" asp-action="Tuan">Báo cáo tuần</a>
+                    <a asp-controller="BaoCao" asp-action="TTXHDiaPhuong">Trật tự xã hội - theo địa phương</a>
+                    <a asp-controller="BaoCao" asp-action="KinhTeDiaPhuong">Kinh tế, môi trường - theo địa phương</a>
+                    <a asp-controller="BaoCao" asp-action="ATGTDiaPhuong">An toàn giao thông - theo địa phương</a>
+                </div>
+            </div>
+
+            <!-- Thống kê -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-thongke">
+                    <div class="menu-label"><i class="fas fa-table menu-icon"></i> <span>Thống kê</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-thongke">
+                    <a asp-controller="ThongKe" asp-action="Index">Thống kê TT14</a>
+                </div>
+            </div>
+
+            <!-- Biểu đồ -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-bieudo">
+                    <div class="menu-label"><i class="fas fa-chart-bar menu-icon"></i> <span>Biểu đồ</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-bieudo">
+                    <a asp-controller="PhanTich" asp-action="Index">Biểu đồ số vụ việc theo tháng</a>
+                </div>
+            </div>
+
+            <!-- Tra cứu -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-tracuu">
+                    <div class="menu-label"><i class="fas fa-search menu-icon"></i> <span>Tra cứu</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-tracuu">
+                    <a asp-controller="TraCuu" asp-action="Index">Tra cứu vụ việc</a>
+                    <a asp-controller="TraCuu" asp-action="TaiSan">Tra cứu tài sản</a>
+                </div>
+            </div>
+
+            <!-- Danh mục -->
+            <div class="menu-item-wrapper">
+                <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-danhmuc">
+                    <div class="menu-label"><i class="fas fa-list menu-icon"></i> <span>Danh mục</span></div>
+                    <i class="fas fa-chevron-down menu-arrow"></i>
+                </div>
+                <div class="collapse menu-submenu" id="menu-danhmuc">
+                    <a asp-controller="DanhMuc" asp-action="DonVi">Cơ quan / Đơn vị</a>
+                    <a asp-controller="DanhMuc" asp-action="Tinh">Tỉnh / Thành phố</a>
+                    <a asp-controller="DanhMuc" asp-action="Xa">Phường / Xã / TT</a>
+                    <a asp-controller="DanhMuc" asp-action="NhomVuViec">Nhóm vụ việc</a>
+                    <a asp-controller="DanhMuc" asp-action="TenVuViec">Tên vụ việc / Tội danh / Hành vi VP</a>
+                    <a asp-controller="DanhMuc" asp-action="NguonTin">Nguồn tin</a>
+                    <a asp-controller="DanhMuc" asp-action="BienPhapXuLy">Biện pháp xử lý</a>
+                    <a asp-controller="DanhMuc" asp-action="KetQuaXuLy">Kết quả xử lý</a>
+                    <a asp-controller="DanhMuc" asp-action="LoaiTuLieu">Loại tư liệu</a>
+                    <a asp-controller="DanhMuc" asp-action="DoanThe">Đoàn thể</a>
+                    <a asp-controller="DanhMuc" asp-action="QuocTich">Quốc tịch</a>
+                    <a asp-controller="DanhMuc" asp-action="LoaiTaiSan">Loại tài sản / tang vật</a>
+                    <a asp-controller="DanhMuc" asp-action="TinhTrangThietHaiVeNguoi">Tình trạng thiệt hại</a>
+                    <a asp-controller="DanhMuc" asp-action="DonViTinh">Đơn vị tính</a>
+                    <a asp-controller="DanhMuc" asp-action="PhuongTienGT">Phương tiện GT</a>
+                </div>
+            </div>
+
+            @if (User.IsInRole("QuanTriVien"))
+            {
+                <!-- Import dữ liệu -->
+                <div class="menu-item-wrapper">
+                    <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-import">
+                        <div class="menu-label"><i class="fas fa-file-import menu-icon"></i> <span>Import dữ liệu</span></div>
+                        <i class="fas fa-chevron-down menu-arrow"></i>
+                    </div>
+                    <div class="collapse menu-submenu" id="menu-import">
+                        <a asp-controller="Import" asp-action="Index">Nhập liệu từ Excel</a>
+                    </div>
+                </div>
+
+                <!-- Người sử dụng -->
+                <div class="menu-item-wrapper">
+                    <div class="menu-group-header" data-bs-toggle="collapse" data-bs-target="#menu-nsd">
+                        <div class="menu-label"><i class="fas fa-user-cog menu-icon"></i> <span>Người sử dụng</span></div>
+                        <i class="fas fa-chevron-down menu-arrow"></i>
+                    </div>
+                    <div class="collapse menu-submenu" id="menu-nsd">
+                        <a asp-controller="QuanTri" asp-action="NguoiDung">Quản lý người dùng</a>
+                        <a asp-controller="QuanTri" asp-action="NhomNguoiDung">Nhóm người dùng</a>
+                        <a asp-controller="QuanTri" asp-action="NhatKyHeThong">Nhật ký hệ thống</a>
+                    </div>
+                </div>
+            }
+        </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content" id="mainContent">
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <button class="topbar-toggle" onclick="toggleSidebar()" title="Thu/Mở menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-title">QUẢN LÝ TÌNH HÌNH AN NINH TRẬT TỰ</div>
+            <div class="topbar-right">
+                <button class="topbar-btn" title="Trợ giúp"><i class="fas fa-question-circle"></i></button>
+                <button class="topbar-btn" title="Thông báo"><i class="fas fa-bell"></i></button>
+                <div class="topbar-user dropdown">
+                    <span style="color:rgba(255,255,255,0.85); font-size:13px; margin-right: 12px;">@User.Identity?.Name</span>
+                    <div class="avatar" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;" title="Tài khoản">
+                        <i class="fas fa-user" style="color:white; font-size:13px;"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="border: none; border-radius: 8px; min-width: 200px;">
+                        <li>
+                            <a class="dropdown-item py-2" href="#">
+                                <i class="fas fa-user-circle me-2 text-primary"></i> Trang cá nhân
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+                                <button type="submit" class="dropdown-item py-2 text-danger">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            @RenderBody()
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="text-center py-3 mt-auto" style="color: #6c757d; font-size: 13px; border-top: 1px solid #e0e0e0; background-color: #f8f9fc;">
+            &copy; Hệ thống Quản lý An ninh Trật tự @DateTime.Now.Year
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Toggle sidebar collapse
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            main.classList.toggle('sidebar-collapsed');
+        }
+
+        // Auto-highlight active menu item
+        document.addEventListener('DOMContentLoaded', function () {
+            const path = window.location.pathname.toLowerCase();
+            document.querySelectorAll('.menu-submenu a, .menu-link').forEach(link => {
+                const href = link.getAttribute('href')?.toLowerCase();
+                if (href && path.startsWith(href) && href !== '/') {
+                    link.classList.add('active');
+                    // Expand parent collapse
+                    const parent = link.closest('.collapse');
+                    if (parent) {
+                        parent.classList.add('show');
+                        const header = parent.previousElementSibling;
+                        if (header) header.classList.remove('collapsed');
+                    }
+                }
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script>
+            // ========================================================
+            // TỰ ĐỘNG ĐĂNG XUẤT SAU 30 PHÚT KHÔNG TƯƠNG TÁC
+            // ========================================================
+            (function () {
+                const TIMEOUT_MS = 30 * 60 * 1000;  // 30 phút
+                const WARNING_MS = 5 * 60 * 1000;   // Cảnh báo trước 5 phút
+                const CHECK_INTERVAL = 2 * 60 * 1000; // Poll server mỗi 2 phút
+
+                const LOGOUT_URL = '/Account/Logout';
+                const CHECK_URL = '/Account/CheckSession';
+
+                let timer, warnTimer, checkInterval;
+
+                function checkSessionOnServer() {
+                    fetch(CHECK_URL)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (!data.isAuthenticated) {
+                                window.location.href = '/Account/Login?timeout=true';
+                            }
+                        })
+                        .catch(() => {});
+                }
+
+                function resetTimer() {
+                    clearTimeout(timer);
+                    clearTimeout(warnTimer);
+                    clearInterval(checkInterval);
+                    removeWarning();
+
+                    checkInterval = setInterval(checkSessionOnServer, CHECK_INTERVAL);
+
+                    warnTimer = setTimeout(showWarning, TIMEOUT_MS - WARNING_MS);
+
+                    timer = setTimeout(() => {
+                        removeWarning();
+                        // POST để logout
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = LOGOUT_URL;
+                        const token = document.querySelector('input[name="__RequestVerificationToken"]');
+                        if (token) form.appendChild(token.cloneNode());
+                        document.body.appendChild(form);
+                        form.submit();
+                    }, TIMEOUT_MS);
+                }
+
+                function showWarning() {
+                    if (document.getElementById('idle-warning')) return;
+                    const div = document.createElement('div');
+                    div.id = 'idle-warning';
+                    div.innerHTML = `
+                        <div style="position:fixed;bottom:24px;right:24px;z-index:9999;
+                            background:#1a2a4a;color:#fff;padding:16px 22px;border-radius:10px;
+                            border-left:4px solid #e74c3c;box-shadow:0 4px 20px rgba(0,0,0,0.4);
+                            font-size:14px;max-width:300px;">
+                            <div style="font-weight:600;margin-bottom:6px;">⚠️ Sắp hết phiên làm việc</div>
+                            <div>Bạn sẽ bị đăng xuất sau <b>5 phút</b> do không có hoạt động. Vui lòng di chuyển chuột hoặc nhấn phím để tiếp tục.</div>
+                            <button onclick="document.dispatchEvent(new MouseEvent('mousemove')); document.getElementById('idle-warning')?.remove();"
+                                style="margin-top:10px;background:#2563eb;color:#fff;border:none;
+                                padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px; width:100%;">
+                                Tiếp tục làm việc
+                            </button>
+                        </div>`;
+                    document.body.appendChild(div);
+                }
+
+                function removeWarning() {
+                    const el = document.getElementById('idle-warning');
+                    if (el) el.remove();
+                }
+
+                // Lắng nghe các sự kiện tương tác
+                ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll', 'click']
+                    .forEach(e => document.addEventListener(e, resetTimer, { passive: true }));
+
+                resetTimer(); // Khởi động
+            })();
+        </script>
+    }
+</body>
+</html>

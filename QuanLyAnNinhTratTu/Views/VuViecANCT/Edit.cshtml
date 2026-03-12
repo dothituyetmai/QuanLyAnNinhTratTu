@@ -1,0 +1,450 @@
+@model QuanLyAnNinhTratTu.Models.VuViecANCT
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Chỉnh sửa vụ việc ANCT";
+    var dsDonVi = ViewBag.DanhMucDonVi as List<SelectListItem> ?? new();
+    var dsTinh  = ViewBag.DanhMucTinh as List<SelectListItem> ?? new();
+    var curTinh = Model?.Tinh ?? "";
+}
+
+<style>
+.anct-wrapper { padding: 20px 10px; }
+.anct-card { background: #fff; padding: 24px 32px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; flex-direction: column; height: 100%; min-height: 600px;}
+.anct-title { font-size: 1.15rem; font-weight: 700; color: #1a3a5c; text-transform: uppercase; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
+
+.form-label { font-size: 0.85rem; font-weight: 700; color: #111; margin-bottom: 6px; }
+.lbl-req::before { content: "* "; color: #dc3545; font-weight: 700; }
+
+.form-control, .form-select { border-color: #e5e5e5; border-radius: 2px; font-size: 0.85rem; padding: 6px 12px; height: 36px; box-shadow: none !important; }
+.form-control:focus, .form-select:focus { border-color: #3b82f6; }
+
+/* Inp Group */
+.input-group-text { background: #fff; border-color: #e5e5e5; border-radius: 2px; color: #aaa; }
+
+/* Tình trạng giải quyết */
+.tg-group { display: flex; border: 1px solid #3b82f6; border-radius: 2px; overflow: hidden; width:100%; height: 36px; }
+.tg-btn {
+    border: none; background: #fff; padding: 0;
+    font-size: 0.85rem; color: #555; cursor: pointer; border-radius:0;
+    flex: 1; text-align: center; outline: none; transition: background-color .2s;
+}
+.tg-btn.act-blue { background: #3b82f6; color: #fff; font-weight: 600; }
+
+/* Dropdown Tree Tên Vụ Việc */
+.vv-wrap { position: relative; }
+.vv-wrap .ico-search {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    color: #ccc; font-size: 0.85rem; pointer-events: none;
+}
+.vv-inp {
+    width: 100%; padding: 6px 32px 6px 12px;
+    border: 1px solid #3b82f6; border-radius: 2px;
+    font-size: .85rem; outline: none; height: 36px; color: #333;
+}
+.vv-dd {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    background: #fff; border: 1px solid #e5e5e5; border-top: none;
+    border-radius: 0 0 4px 4px; z-index: 1050;
+    max-height: 240px; overflow-y: auto;
+    box-shadow: 0 8px 16px rgba(0,0,0,.15);
+}
+.vv-dd.show { display: block; }
+.vv-group { padding: 8px 12px 4px; font-size: 0.85rem; color: #555; cursor: default; user-select: none; }
+.vv-item { padding: 6px 12px 6px 36px; font-size: 0.85rem; color: #333; cursor: pointer; }
+.vv-item-root { padding: 8px 12px; font-size: 0.85rem; color: #333; cursor: pointer; border-bottom: 1px solid #f9f9f9; }
+.vv-item:hover, .vv-item-root:hover { background: #f0f7ff; color: #3b82f6; }
+
+/* Switch Pill */
+.sw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; margin-top: 24px; margin-bottom: 24px; }
+.sw-item { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.sw-item > label { font-size: 0.85rem; color: #111; line-height: 1.3; font-weight: 700; margin: 0; }
+.sw-lbl {
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600;
+    padding: 3px 18px; border-radius: 20px;
+    background: #d1d5db; color: #fff; cursor: pointer; transition: all .2s; border: none;
+}
+.sw-lbl.active { background: #10b981; color: #fff; }
+
+.arrow-down { display: inline-block; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid #555; margin-right: 6px; vertical-align: middle; }
+
+/* Footer */
+.footer-anct { margin-top: 32px; display: flex; justify-content: center; gap: 12px; border-top: 1px solid #f0f0f0; padding-top: 24px; }
+.btn-nhaplai { background: #ef4444; color: #fff; border: none; padding: 8px 24px; border-radius: 24px; font-size: .85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.btn-nhaplai:hover { background: #dc2626; }
+.btn-themmoi  { background: #3b82f6; color: #fff; border: none; padding: 8px 24px; border-radius: 24px; font-size: .85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.btn-themmoi:hover { background: #2563eb; }
+.btn-danhsach { background: #fff; color: #3b82f6; border: 1px solid #3b82f6; padding: 4px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; text-transform: none; transition: all 0.2s; }
+.btn-danhsach:hover { background: #3b82f6; color: #fff; }
+
+/* Right panel Hồ sơ */
+.file-panel { border: 1px solid #e1e4e8; background: #fff; border-radius: 4px; height: 100%; min-height: 600px; display: flex; flex-direction: column; }
+.file-header { padding: 12px 16px; border-bottom: 1px solid #e1e4e8; display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; font-weight: 700; color: #333; }
+.file-body { display: flex; flex: 1; overflow: hidden; }
+.file-sidebar { width: 140px; border-right: 1px solid #e1e4e8; padding: 12px 0; font-size: 0.85rem; }
+.file-sidebar-item { padding: 8px 16px; cursor: pointer; color: #3b82f6; }
+.file-sidebar-item.active { border-right: 2px solid #3b82f6; font-weight: 600; background: #f8fafc; }
+.file-content { flex: 1; padding: 16px; font-size: 0.85rem; overflow-y: auto; }
+
+/* Modal styles based on Image 4 */
+.modal-header-custom { background-color: #3b82f6; color: #fff; border-bottom: none; border-radius: 6px 6px 0 0; padding: 12px 20px; }
+.modal-title-custom { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; }
+.upload-box {
+    border: 1px dashed #ced4da; border-radius: 4px; padding: 20px;
+    text-align: center; cursor: pointer; background: #fcfcfc; transition: all .2s;
+    width: 100px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.upload-box:hover { border-color: #3b82f6; background: #f0f7ff; }
+.upload-box i { font-size: 1.5rem; color: #999; margin-bottom: 8px; }
+.upload-box span { font-size: 0.8rem; color: #666; font-weight: 500; }
+
+.g-custom { --bs-gutter-y: 1.5rem; --bs-gutter-x: 1.5rem; }
+</style>
+
+<div class="anct-wrapper">
+    <div class="row w-100 m-0">
+        <!-- LEFT: FORM -->
+        <div class="col-xl-8 col-lg-8 pe-xl-4 pb-4">
+            <div class="anct-card">
+                <div class="anct-title d-flex justify-content-between align-items-center">
+                    <span>THÔNG TIN VỤ VIỆC BIỂU TÌNH, ĐÌNH CÔNG, LÃN CÔNG</span>
+                    <a asp-action="Index" class="btn-danhsach"><i class="fas fa-list me-1"></i> Danh sách vụ việc</a>
+                </div>
+                
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" id="frmANCTEdit" novalidate style="flex:1; display:flex; flex-direction:column;">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="Id" type="hidden" />
+                    <input asp-for="MaVuViec" type="hidden" />
+                    <input asp-for="NguoiTaoId" type="hidden" />
+                    <input asp-for="NgayTao" type="hidden" />
+                    <input asp-for="Cap" type="hidden" />
+                    <input asp-for="TrangThaiBaoCao" type="hidden" />
+                    <input type="hidden" asp-for="TinhTrangGiaiQuyet" id="hdnTinhTrang" />
+
+                    <!-- ROW 1 -->
+                    <div class="row g-custom">
+                        <div class="col-md-6">
+                            <label class="form-label lbl-req">Tên vụ việc</label>
+                            <div class="vv-wrap">
+                                <input type="text" class="vv-inp" id="vvInp" autocomplete="off" oninput="filterVV(this.value)" onfocus="openVV()" value="@Model.TenVuViec" />
+                                <i class="fas fa-search ico-search"></i>
+                                <input type="hidden" asp-for="TenVuViec" id="hdnTenVV" />
+                                <div class="vv-dd" id="vvDd"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label lbl-req">Tình trạng giải quyết</label>
+                            <div class="tg-group">
+                                <button type="button" id="btn_DaOD" class="tg-btn" onclick="chonTT('DaGiaiQuyetOnDinh')">Đã giải quyết ổn định</button>
+                                <button type="button" id="btn_ChuaOD" class="tg-btn act-blue" onclick="chonTT('ChuaGiaiQuyetOnDinh')">Chưa giải quyết ổn định</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 2 -->
+                    <div class="row g-custom">
+                        <div class="col-md-3">
+                            <label class="form-label">Tỉnh</label>
+                            <select id="ddl_Tinh" name="_TinhId" class="form-select">
+                                <option value="">Đồng Tháp</option>
+                                @foreach (var item in dsTinh) {
+                                    if (item.Text == curTinh) { <option value="@item.Value" selected>@item.Text</option> } 
+                                    else { <option value="@item.Value">@item.Text</option> }
+                                }
+                            </select>
+                            <input type="hidden" id="hdn_Tinh" asp-for="Tinh" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Xã</label>
+                            <select id="ddl_Xa" asp-for="Xa" class="form-select">
+                                <option value="@Model.Xa">@(Model.Xa ?? "-- Chọn xã --")</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Thời gian xảy ra</label>
+                            <div class="input-group">
+                                <input asp-for="ThoiGianXayRa" type="datetime-local" class="form-control border-end-0" />
+                                <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Số lượt</label>
+                            <input type="number" name="SoLuot" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- ROW 3 -->
+                    <div class="row g-custom">
+                        <div class="col-md-3">
+                            <label class="form-label">Số lượt người tham gia</label>
+                            <input asp-for="SoLuotNguoiThamGia" type="number" class="form-control" min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label lbl-req">Ngày tiếp nhận</label>
+                            <div class="input-group">
+                                <input asp-for="NgayTiepNhan" type="datetime-local" class="form-control border-end-0" />
+                                <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label lbl-req">Đơn vị báo cáo</label>
+                            <select asp-for="DonViBaoCao" class="form-select" asp-items="@dsDonVi">
+                                <option value="">-- Chọn đơn vị --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- SWITCHES -->
+                    <div class="sw-grid">
+                        <div class="sw-col">
+                            <div class="sw-item"><label>Có liên quan đến đất đai</label><div><input asp-for="CoLienQuanDatDai" type="hidden" id="hdn_CoLienQuanDatDai" /><span class="sw-lbl" id="sw_CoLienQuanDatDai" onclick="toggleSw('CoLienQuanDatDai')">Không</span></div></div>
+                            <div class="sw-item mt-3"><label>Có liên quan doanh nghiệp trong nước</label><div><input asp-for="CoLienQuanDoanhNghiepTrongNuoc" type="hidden" id="hdn_CoLienQuanDoanhNghiepTrongNuoc" /><span class="sw-lbl" id="sw_CoLienQuanDoanhNghiepTrongNuoc" onclick="toggleSw('CoLienQuanDoanhNghiepTrongNuoc')">Không</span></div></div>
+                            <div class="sw-item mt-3"><label>Có liên quan dân tộc thiểu số</label><div><input asp-for="CoLienQuanDanTocThieuSo" type="hidden" id="hdn_CoLienQuanDanTocThieuSo" /><span class="sw-lbl" id="sw_CoLienQuanDanTocThieuSo" onclick="toggleSw('CoLienQuanDanTocThieuSo')">Không</span></div></div>
+                            <div class="sw-item mt-3"><label>Có liên quan đến ô nhiễm môi trường</label><div><input asp-for="CoLienQuanONhiemMoiTruong" type="hidden" id="hdn_CoLienQuanONhiemMoiTruong" /><span class="sw-lbl" id="sw_CoLienQuanONhiemMoiTruong" onclick="toggleSw('CoLienQuanONhiemMoiTruong')">Không</span></div></div>
+                        </div>
+                        <div class="sw-col">
+                            <div class="sw-item"><label>Có liên quan đến cán bộ tham nhũng</label><div><input asp-for="CoLienQuanCanBoThamNhung" type="hidden" id="hdn_CoLienQuanCanBoThamNhung" /><span class="sw-lbl" id="sw_CoLienQuanCanBoThamNhung" onclick="toggleSw('CoLienQuanCanBoThamNhung')">Không</span></div></div>
+                            <div class="sw-item mt-3"><label>Có liên quan doanh nghiệp nước ngoài</label><div><input asp-for="CoLienQuanDoanhNghiepNuocNgoai" type="hidden" id="hdn_CoLienQuanDoanhNghiepNuocNgoai" /><span class="sw-lbl" id="sw_CoLienQuanDoanhNghiepNuocNgoai" onclick="toggleSw('CoLienQuanDoanhNghiepNuocNgoai')">Không</span></div></div>
+                            <div class="sw-item mt-3"><label>Có liên quan đến tôn giáo</label><div><input asp-for="CoLienQuanTonGiao" type="hidden" id="hdn_CoLienQuanTonGiao" /><span class="sw-lbl" id="sw_CoLienQuanTonGiao" onclick="toggleSw('CoLienQuanTonGiao')">Không</span></div></div>
+                        </div>
+                        <div class="sw-col">
+                            <div class="sw-item"><label>Có liên quan tiền lương, phúc lợi xã hội</label><div><input asp-for="CoLienQuanTienLuong" type="hidden" id="hdn_CoLienQuanTienLuong" /><span class="sw-lbl" id="sw_CoLienQuanTienLuong" onclick="toggleSw('CoLienQuanTienLuong')">Không</span></div></div>
+                            <div class="sw-item mt-3"><label>Có liên quan bắt giữ người trái pháp luật</label><div><input asp-for="CoLienQuanBatGiuNguoi" type="hidden" id="hdn_CoLienQuanBatGiuNguoi" /><span class="sw-lbl" id="sw_CoLienQuanBatGiuNguoi" onclick="toggleSw('CoLienQuanBatGiuNguoi')">Không</span></div></div>
+                            <div class="sw-item mt-3"><label>Có dấu hiệu bị kích động</label><div><input asp-for="CoDauHieuBiKichDong" type="hidden" id="hdn_CoDauHieuBiKichDong" /><span class="sw-lbl" id="sw_CoDauHieuBiKichDong" onclick="toggleSw('CoDauHieuBiKichDong')">Không</span></div></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 flex-grow-1">
+                        <label class="form-label">Nội dung chi tiết</label>
+                        <textarea asp-for="NoiDungChiTiet" class="form-control h-100" style="min-height: 80px;"></textarea>
+                    </div>
+
+                    <div class="footer-anct mt-auto">
+                        <button type="reset" class="btn-nhaplai"><i class="fas fa-redo-alt" style="font-size:12px"></i> Nhập lại</button>
+                        <button type="submit" class="btn-themmoi"><i class="fas fa-check" style="font-size:12px"></i> Cập nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT: FILE PANEL -->
+        <div class="col-xl-4 col-lg-4">
+            <div class="file-panel">
+                <div class="file-header">
+                    Hồ sơ, tài liệu
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-primary p-0 d-flex align-items-center justify-content-center bg-white" style="width:26px;height:26px; border-color: #ddd" data-bs-toggle="modal" data-bs-target="#modalThemTuLieu"><i class="fas fa-plus" style="font-size:12px; color:#3b82f6;"></i></button>
+                        <button class="btn btn-sm btn-outline-danger p-0 d-flex align-items-center justify-content-center bg-white" style="width:26px;height:26px; border-color: #ddd"><i class="fas fa-trash-alt" style="font-size:12px; color: #ef4444"></i></button>
+                        <button class="btn btn-sm btn-outline-success p-0 d-flex align-items-center justify-content-center bg-white" style="width:26px;height:26px; border-color: #ddd"><i class="fas fa-download" style="font-size:12px; color: #10b981"></i></button>
+                    </div>
+                </div>
+                <div class="file-body">
+                    <div class="file-sidebar">
+                        <div class="file-sidebar-item active" onclick="activateFileTab(this)">1. Hiện trường</div>
+                        <div class="file-sidebar-item" onclick="activateFileTab(this)">2. Đối tượng</div>
+                        <div class="file-sidebar-item" onclick="activateFileTab(this)">3. Quyết định</div>
+                    </div>
+                    <div class="file-content" id="dsTuLieu">
+                        <p class="text-center text-muted small mt-4"><i class="fas fa-spinner fa-spin me-1"></i>Đang tải...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Upload Image 4 -->
+<div class="modal fade" id="modalThemTuLieu" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 550px">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 4px;">
+            <div class="modal-header modal-header-custom">
+                <h6 class="modal-title modal-title-custom m-0">Thêm mới tệp tin</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="font-size: 11px;"></button>
+            </div>
+            <form id="frmThemTuLieu" onsubmit="submitTuLieu(event)">
+                <div class="modal-body px-4 pt-4 pb-0">
+                    <div class="mb-3">
+                        <label class="form-label lbl-req" style="color: #111; font-weight: 700; font-size: 13px;">Tên tư liệu</label>
+                        <input type="text" id="txtTenTuLieu" class="form-control" required style="height: 36px" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label lbl-req" style="color: #111; font-weight: 700; font-size: 13px;">Loại tư liệu</label>
+                        <select id="ddlLoaiTuLieu" class="form-select" required style="height: 36px">
+                            <option value="">-- Chọn loại --</option>
+                            <option value="1. Hiện trường">1. Hiện trường</option>
+                            <option value="2. Đối tượng">2. Đối tượng</option>
+                            <option value="3. Quyết định">3. Quyết định</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="color: #111; font-weight: 700; font-size: 13px;">Mô tả</label>
+                        <input type="text" id="txtMoTa" class="form-control" style="height: 36px" />
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label lbl-req" style="color: #111; font-weight: 700; font-size: 13px;">Chọn tư liệu</label>
+                        <div>
+                            <label for="fileTuLieu" class="upload-box m-0">
+                                <i class="fas fa-plus"></i>
+                                <span>Tải lên</span>
+                            </label>
+                            <input type="file" id="fileTuLieu" required class="d-none" onchange="previewFile(this)" />
+                            <div id="fileInfo" class="mt-2 small text-primary fw-semibold d-none"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 pb-4 px-4 justify-content-start">
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold border-0" style="border-radius:24px; font-size: 13px; background-color: #3b82f6;">Cập nhật</button>
+                    <button type="button" class="btn btn-danger px-4 fw-semibold border-0" data-bs-dismiss="modal" style="border-radius:24px; font-size: 13px; background-color: #ef4444;">Thoát</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const vvData = [
+    { group: 'Khiếu kiện', items: ['Khiếu kiện đông người', 'Khiếu kiện vượt cấp lên trung ương'] },
+    { item: 'Biểu tình' },
+    { item: 'Tụ tập phá rối ANTT' },
+    { item: 'Đình công' },
+    { item: 'Lãn công' }
+];
+
+function renderVV(filterText = '') {
+    let html = '';
+    const lowF = filterText.toLowerCase();
+    vvData.forEach(node => {
+        if(node.group) {
+            let matchedItems = node.items.filter(x => x.toLowerCase().includes(lowF));
+            if(node.group.toLowerCase().includes(lowF) || matchedItems.length > 0) {
+                html += `<div class="vv-group"><span class="arrow-down"></span>${node.group}</div>`;
+                const listToRender = matchedItems.length > 0 ? matchedItems : node.items;
+                listToRender.forEach(itm => { html += `<div class="vv-item" onclick="selVV('${itm}')">- ${itm}</div>`; });
+            }
+        } else {
+            if(node.item.toLowerCase().includes(lowF)) { html += `<div class="vv-item-root" onclick="selVV('${node.item}')">${node.item}</div>`; }
+        }
+    });
+    if(!html) html = '<div class="p-2 text-muted small">Không tìm thấy</div>';
+    document.getElementById('vvDd').innerHTML = html;
+}
+
+function openVV() { document.getElementById('vvDd').classList.add('show'); renderVV(document.getElementById('vvInp').value); }
+function filterVV(v) { renderVV(v); document.getElementById('hdnTenVV').value = v; }
+function selVV(v) { document.getElementById('vvInp').value = v; document.getElementById('hdnTenVV').value = v; document.getElementById('vvDd').classList.remove('show'); }
+
+document.addEventListener('click', function(e) {
+    if(!e.target.closest('.vv-wrap')) { document.getElementById('vvDd').classList.remove('show'); }
+});
+
+function toggleSw(id) {
+    let hdn = document.getElementById('hdn_' + id);
+    let lbl = document.getElementById('sw_' + id);
+    if(hdn.value === 'true' || hdn.value === 'True') {
+        hdn.value = 'false'; lbl.innerText = 'Không'; lbl.classList.remove('active');
+    } else {
+        hdn.value = 'true'; lbl.innerText = 'Có'; lbl.classList.add('active');
+    }
+}
+
+function initSw() {
+    ['CoLienQuanDatDai', 'CoLienQuanCanBoThamNhung', 'CoLienQuanTienLuong', 
+     'CoLienQuanDoanhNghiepTrongNuoc', 'CoLienQuanDoanhNghiepNuocNgoai', 'CoLienQuanBatGiuNguoi',
+     'CoLienQuanDanTocThieuSo', 'CoLienQuanTonGiao', 'CoDauHieuBiKichDong', 'CoLienQuanONhiemMoiTruong']
+     .forEach(id => {
+        let hdn = document.getElementById('hdn_' + id);
+        let lbl = document.getElementById('sw_' + id);
+        if(hdn && lbl) {
+            if(hdn.value === 'true' || hdn.value === 'True') {
+                lbl.innerText = 'Có'; lbl.classList.add('active');
+            } else { hdn.value = 'false'; lbl.innerText = 'Không'; lbl.classList.remove('active'); }
+        }
+    });
+}
+
+function chonTT(val) {
+    document.getElementById('hdnTinhTrang').value = val;
+    let bD = document.getElementById('btn_DaOD');
+    let bC = document.getElementById('btn_ChuaOD');
+    if(val === 'DaGiaiQuyetOnDinh') {
+        bD.classList.add('act-blue'); bC.classList.remove('act-blue');
+    } else {
+        bC.classList.add('act-blue'); bD.classList.remove('act-blue');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    var tt = document.getElementById('hdnTinhTrang').value || 'ChuaGiaiQuyetOnDinh';
+    chonTT(tt);
+    initSw();
+    if(document.getElementById('ddl_Tinh').value) loadXaForEdit(document.getElementById('ddl_Tinh').value, '@Model.Xa');
+    loadTuLieu();
+});
+
+function loadXaForEdit(tinhId, selectedXa) {
+    fetch('/api/danhmuc/xa-by-tinh/' + tinhId).then(r => r.json()).then(data => {
+        var ddlXa = document.getElementById('ddl_Xa');
+        ddlXa.innerHTML = '<option value="">-- Chọn xã --</option>';
+        data.forEach(item => {
+            var opt = document.createElement('option');
+            opt.value = item.text; opt.text = item.text;
+            if(item.text === selectedXa) opt.selected = true;
+            ddlXa.appendChild(opt);
+        });
+    }).catch(() => {});
+}
+
+document.getElementById('ddl_Tinh').addEventListener('change', function () {
+    document.getElementById('hdn_Tinh').value = this.options[this.selectedIndex]?.text ?? '';
+    document.getElementById('ddl_Xa').innerHTML = '<option value="">-- Đang tải... --</option>';
+    if (!this.value) { document.getElementById('ddl_Xa').innerHTML = '<option value="">-- Chọn xã --</option>'; return; }
+    loadXaForEdit(this.value, '');
+});
+
+function previewFile(inp) {
+    const info = document.getElementById('fileInfo');
+    if(inp.files && inp.files[0]) {
+        info.innerText = "Đã chọn: " + inp.files[0].name;
+        info.classList.remove('d-none');
+    } else { info.classList.add('d-none'); }
+}
+
+function activateFileTab(elem) {
+    document.querySelectorAll('.file-sidebar-item').forEach(el => el.classList.remove('active'));
+    elem.classList.add('active');
+}
+
+function loadTuLieu() {
+    fetch('/VuViecANCT/GetTuLieu?vuViecId=@Model.Id').then(r => r.json()).then(data => {
+        let html = '';
+        if(!data || data.length === 0) { html = '<div class="text-muted w-100 mt-2 small">Trống</div>'; } 
+        else {
+            html = '<ul class="list-unstyled w-100 m-0">';
+            data.forEach(item => { 
+                html += `<li class="d-flex justify-content-between my-2 p-2 border rounded"><a href="${item.duongDanFile}" target="_blank" class="text-decoration-none"><i class="fas fa-file-alt me-2 text-primary"></i>${item.tenTuLieu}</a><span class="text-danger cursor-pointer" onclick="deleteTuLieu(${item.id})"><i class="fas fa-trash-alt"></i></span></li>`; 
+            });
+            html += '</ul>';
+        }
+        document.getElementById('dsTuLieu').innerHTML = html;
+    });
+}
+function submitTuLieu(e) {
+    e.preventDefault();
+    const fd = new FormData();
+    fd.append('vuViecId', @Model.Id);
+    fd.append('tenTuLieu', document.getElementById('txtTenTuLieu').value);
+    fd.append('loaiFile', document.getElementById('ddlLoaiTuLieu').value);
+    fd.append('fileUpload', document.getElementById('fileTuLieu').files[0]);
+
+    fetch('/VuViecANCT/ThemTuLieu', { method: 'POST', body: fd }).then(r => {
+        if(r.ok) { 
+            bootstrap.Modal.getInstance(document.getElementById('modalThemTuLieu')).hide(); 
+            document.getElementById('frmThemTuLieu').reset(); 
+            document.getElementById('fileInfo').classList.add('d-none');
+            loadTuLieu(); 
+        } else alert('Lỗi tải tệp!');
+    });
+}
+function deleteTuLieu(id) { if(confirm('Chắc chắn muốn xóa tệp này?')) { fetch('/VuViecANCT/XoaTuLieu/' + id, { method: 'POST' }).then(r => { if(r.ok) loadTuLieu(); }); }}
+</script>
+}

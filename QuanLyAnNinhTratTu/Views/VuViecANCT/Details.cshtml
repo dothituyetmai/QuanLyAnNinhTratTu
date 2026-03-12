@@ -1,0 +1,273 @@
+@model QuanLyAnNinhTratTu.Models.VuViecANCT
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthSvc
+@{
+    ViewData["Title"] = "Chi tiết vụ việc ANCT";
+    bool isAdmin = User.IsInRole("TBCAT") || User.IsInRole("QuanTriVien");
+    bool isTBCAX = User.IsInRole("TBCAX");
+}
+
+@if (TempData["Success"] != null)
+{ <div class="alert alert-success alert-dismissible fade show"><i class="fas fa-check-circle me-2"></i>@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+@if (TempData["Error"] != null)
+{ <div class="alert alert-danger alert-dismissible fade show"><i class="fas fa-times-circle me-2"></i>@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+
+<!-- Header -->
+<div class="form-page-header">
+    <div class="form-page-title">
+        <i class="fas fa-shield-alt me-2"></i>CHI TIẾT VỤ VIỆC ANCT
+        <code class="ms-2 fs-6 fw-normal">@Model.MaVuViec</code>
+    </div>
+    <div class="form-page-actions d-flex gap-2">
+        <a asp-action="Index" class="btn-back"><i class="fas fa-arrow-left me-1"></i>Danh sách</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+            <i class="fas fa-edit me-1"></i>Chỉnh sửa
+        </a>
+    </div>
+</div>
+
+<!-- Badge trạng thái -->
+<div class="mb-3 d-flex gap-2 flex-wrap align-items-center">
+    @if (Model.TinhTrangGiaiQuyet == "DaGiaiQuyetOnDinh")
+    { <span class="badge bg-success fs-6"><i class="fas fa-check-circle me-1"></i>Đã giải quyết ổn định</span> }
+    else
+    { <span class="badge bg-danger fs-6"><i class="fas fa-exclamation-circle me-1"></i>Chưa giải quyết ổn định</span> }
+
+    @if (Model.TrangThaiBaoCao == "DaBaoCao")
+    { <span class="badge bg-info fs-6"><i class="fas fa-paper-plane me-1"></i>Đã báo cáo cấp tỉnh</span> }
+    else
+    { <span class="badge bg-secondary fs-6"><i class="fas fa-clock me-1"></i>Chưa báo cáo</span> }
+</div>
+
+<!-- =====================================================================
+     THÔNG TIN CHÍNH
+===================================================================== -->
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-flag me-1"></i>Thông tin vụ việc</div>
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label class="form-label small text-muted">Tên vụ việc</label>
+            <div class="fw-bold fs-5">@Model.TenVuViec</div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Nhóm vụ việc</label>
+            <div>@(Model.NhomVuViec ?? "—")</div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     THỜI GIAN & THỐNG KÊ
+===================================================================== -->
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-calendar-alt me-1"></i>Thời gian & Thống kê</div>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Thời gian xảy ra</label>
+            <div>@(Model.ThoiGianXayRa.HasValue ? Model.ThoiGianXayRa.Value.ToString("dd/MM/yyyy HH:mm") : "—")</div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Ngày tiếp nhận</label>
+            <div>@Model.NgayTiepNhan.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Số lượt khiếu kiện</label>
+            <div><span class="badge bg-primary fs-6">@Model.SoLuotKhieuKien</span></div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Số người tham gia</label>
+            <div><span class="badge bg-warning text-dark fs-6">@Model.SoLuotNguoiThamGia</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     ĐỊA BÀN
+===================================================================== -->
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-map-marker-alt me-1"></i>Địa bàn xảy ra</div>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Tỉnh</label>
+            <div>@(Model.Tinh ?? "—")</div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Huyện</label>
+            <div>@(Model.Huyen ?? "—")</div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Xã / Phường</label>
+            <div>@(Model.Xa ?? "—")</div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted">Địa chỉ chi tiết</label>
+            <div>@(Model.DiaChi ?? "—")</div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     XỬ LÝ
+===================================================================== -->
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-building me-1"></i>Đơn vị & Biện pháp xử lý</div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Đơn vị xử lý</label>
+            <div>@(Model.DonViXuLy ?? "—")</div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Biện pháp xử lý</label>
+            <div>@(Model.BienPhapXuLy ?? "—")</div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small text-muted">Đề xuất kiến nghị</label>
+            <div>@(Model.DeXuatKienNghi ?? "—")</div>
+        </div>
+    </div>
+</div>
+
+<!-- =====================================================================
+     NỘI DUNG CHI TIẾT
+===================================================================== -->
+@if (!string.IsNullOrEmpty(Model.NoiDungChiTiet))
+{
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-align-left me-1"></i>Nội dung chi tiết</div>
+    <div class="p-3 bg-light border rounded" style="white-space:pre-wrap">@Model.NoiDungChiTiet</div>
+</div>
+}
+
+<!-- =====================================================================
+     HÀNH ĐỘNG
+===================================================================== -->
+<div class="form-section">
+    <div class="row align-items-center g-3">
+        <!-- Báo cáo lên cấp tỉnh -->
+        @if (Model.TrangThaiBaoCao != "DaBaoCao")
+        {
+            <div class="col-auto">
+                <form asp-action="BaoCaoLenCapTinh" asp-route-id="@Model.Id" method="post"
+                      onsubmit="return confirm('Xác nhận báo cáo vụ việc này lên cấp tỉnh?')">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-info text-white">
+                        <i class="fas fa-paper-plane me-1"></i>Báo cáo lên cấp tỉnh
+                    </button>
+                </form>
+            </div>
+        }
+
+        <!-- Xóa vụ việc -->
+        @if (isAdmin || (isTBCAX && Model.TrangThaiBaoCao != "DaBaoCao"))
+        {
+            <div class="col-auto">
+                <button type="button" class="btn btn-outline-danger btn-sm"
+                        onclick="xoaVuViec(@Model.Id, '@Model.TenVuViec.Replace("'", "\\'")')">
+                    <i class="fas fa-trash me-1"></i>Xóa vụ việc
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- =====================================================================
+     ĐỀ XUẤT SỬA (nếu có)
+===================================================================== -->
+@if (Model.DeXuatSuas != null && Model.DeXuatSuas.Any())
+{
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-edit me-1"></i>Đề xuất chỉnh sửa</div>
+    @foreach (var dx in Model.DeXuatSuas.OrderByDescending(d => d.NgayDeXuat))
+    {
+        <div class="card mb-2 border-@(dx.TrangThai == "DangYeuCau" ? "warning" : dx.TrangThai == "DaDuyet" ? "success" : "danger")">
+            <div class="card-body py-2 px-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong>Nội dung cần sửa:</strong> @dx.NoiDungCanSua<br />
+                        @if (!string.IsNullOrEmpty(dx.GiaiTrinhLyDo))
+                        { <small class="text-muted">Lý do: @dx.GiaiTrinhLyDo</small> }
+                    </div>
+                    <div class="text-end ms-3">
+                        @switch (dx.TrangThai)
+                        {
+                            case "DangYeuCau":
+                                <span class="badge bg-warning text-dark">Đang chờ duyệt</span>
+                                @if (isAdmin)
+                                {
+                                    <div class="mt-1 d-flex gap-1">
+                                        <form asp-action="PheDuyetSua" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="deXuatId" value="@dx.Id" />
+                                            <input type="hidden" name="dongY" value="true" />
+                                            <button type="submit" class="btn btn-success btn-xs">Đồng ý</button>
+                                        </form>
+                                        <form asp-action="PheDuyetSua" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="deXuatId" value="@dx.Id" />
+                                            <input type="hidden" name="dongY" value="false" />
+                                            <button type="submit" class="btn btn-danger btn-xs">Từ chối</button>
+                                        </form>
+                                    </div>
+                                }
+                                break;
+                            case "DangSua":  <span class="badge bg-primary">Đã duyệt – đang sửa</span>; break;
+                            case "TuChoi":   <span class="badge bg-danger">Đã từ chối</span>; break;
+                            case "DaDuyet":  <span class="badge bg-success">Đã hoàn thành</span>; break;
+                        }
+                        <div class="text-muted small mt-1">@dx.NgayDeXuat.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+}
+
+<!-- Xin phép sửa (TBCAX) -->
+@if (isTBCAX && (Model.TrangThaiBaoCao == "DaBaoCao"))
+{
+<div class="form-section">
+    <div class="form-section-title"><i class="fas fa-pen me-1"></i>Xin phép chỉnh sửa</div>
+    <form asp-action="XinPhepSua" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="vvId" value="@Model.Id" />
+        <div class="row g-2">
+            <div class="col-md-5">
+                <textarea name="noiDungCanSua" class="form-control" rows="2" placeholder="Nội dung cần sửa..." required></textarea>
+            </div>
+            <div class="col-md-5">
+                <textarea name="giaiTrinhLyDo" class="form-control" rows="2" placeholder="Giải trình lý do (tùy chọn)..."></textarea>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-warning w-100">
+                    <i class="fas fa-paper-plane me-1"></i>Gửi đề xuất
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+}
+
+<!-- Modal xóa -->
+<div class="modal fade" id="delModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header bg-danger text-white"><h5 class="modal-title">Xác nhận xóa</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">Xóa vụ việc: <strong id="tenVV"></strong>?</div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            <form id="delForm" method="post">@Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">Xóa</button></form>
+        </div>
+    </div></div>
+</div>
+
+<style>.btn-xs { padding: 3px 7px; font-size: 11px; }</style>
+@section Scripts {
+<script>
+function xoaVuViec(id, ten) {
+    document.getElementById('tenVV').textContent = ten;
+    document.getElementById('delForm').action = '/VuViecANCT/Delete/' + id;
+    new bootstrap.Modal(document.getElementById('delModal')).show();
+}
+</script>}
